@@ -11,7 +11,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -24,6 +24,8 @@ jobs:
       - run: python strategy.py
       - run: python backtest.py
       - run: python multi_backtest.py
+        env:
+          RUN_OPTIMIZATION: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
