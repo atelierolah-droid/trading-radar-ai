@@ -1,6 +1,6 @@
 {
   "version": "0.2",
-  "updated": "2026-12-02T23:45:41.433444+00:00",
+  "updated": "2026-12-02T23:47:52.784539+00:00",
   "portfolio": {
     "cash_eur": 10000,
     "gold_oz": 0,
@@ -16,12 +16,12 @@
     "macro": "ok"
   },
   "spot": {
-    "usd": 3650.469971,
-    "timestamp": "2026-12-02T23:45:16Z"
+    "usd": 3649.379883,
+    "timestamp": "2026-12-02T23:47:46Z"
   },
   "fx": {
     "time": "2026-12-02T23:00:00+00:00",
-    "close": 1.0845986604690552
+    "close": 1.084481120109558
   },
   "day": [
     {
@@ -1194,7 +1194,7 @@
     },
     {
       "time": "2026-12-02T18:30:00-05:00",
-      "close": 3674.300048828125
+      "close": 3675.60009765625
     }
   ],
   "month": [
@@ -3088,7 +3088,7 @@
     },
     {
       "time": "2026-12-02T18:00:00-05:00",
-      "close": 3674.300048828125
+      "close": 3675.60009765625
     }
   ],
   "year": [
@@ -4098,7 +4098,7 @@
     },
     {
       "time": "2026-12-02T00:00:00-05:00",
-      "close": 3674.10009765625
+      "close": 3675.60009765625
     }
   ],
   "decade": [
@@ -14160,7 +14160,7 @@
     },
     {
       "time": "2026-12-02T00:00:00-05:00",
-      "close": 3674.10009765625
+      "close": 3675.60009765625
     }
   ],
   "macro": {
@@ -157212,8 +157212,8 @@
     },
     "macro_intelligence": {
       "status": "unavailable",
-      "error": "MergeError",
-      "reason": "Check FRED_API_KEY and initial-release data availability"
+      "error": "RuntimeError",
+      "reason": "FRED DTWEXBGS: HTTP 400: Bad Request.  The series does not exist in ALFRED but may exist in FRED.  Try setting realtime_start and realtime_end to today's date or removing the realtime_start and realtime_end variables."
     }
   }
 }
