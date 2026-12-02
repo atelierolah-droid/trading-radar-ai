@@ -7,7 +7,7 @@ from dynamic_risk import simulate_dynamic
 # ALFRED initial-release vintages, not today's revised observations.
 SERIES={"DFII10":.30,"DTWEXBGS":.25,"DFF":.15,"CPIAUCSL":.10,"VIXCLS":.10}
 
-def initial_releases(s):
+def initial_releases(s,diag):
     url="https://alfred.stlouisfed.org/graph/alfredgraph.csv"
     # Vintage-date CSV alone is not a release history. Use FRED API output_type=4.
     import os
@@ -30,22 +30,36 @@ def initial_releases(s):
             d=response.json();batch=d["observations"];rows.extend(batch);offset+=len(batch)
             if offset>=int(d["count"]): break
             if not batch: raise ValueError("incomplete vintage pagination")
+    diag['downloaded']=len(rows)
+    if not rows: raise ValueError('No initial release observations')
     f=pd.DataFrame(rows)
     f["value"]=pd.to_numeric(f.value,errors="coerce")
     f["release"]=pd.to_datetime(f.realtime_start,errors="coerce")
     f["observation"]=pd.to_datetime(f.date)
-    f=f.dropna(subset=["value","release"]).sort_values(["observation","release"]).drop_duplicates("observation")
-    if len(f)<24 or (f.release<f.observation).any(): raise ValueError("invalid initial releases")
+    diag["missing"]=int(f[["value","release","observation"]].isna().any(axis=1).sum())
+    diag["early_release"]=int((f.release<f.observation).sum())
+    # Reject early releases rather than shifting them to invented publication dates.
+    f=f.dropna(subset=["value","release","observation"])
+    f=f[f.release>=f.observation].sort_values(["observation","release"])
+    diag["duplicates"]=int(f.duplicated("observation").sum())
+    f=f.drop_duplicates("observation")
+    diag["valid"]=len(f)
+    for col in ["release","observation"]:
+        diag[col+"_first"]=str(f[col].min().date()) if len(f) else None
+        diag[col+"_last"]=str(f[col].max().date()) if len(f) else None
+    if len(f)<24: raise ValueError("Fewer than 24 valid initial releases")
     return f
 
 def macro_test(g):
-    votes={};coverage={};excluded={}
+    votes={};coverage={};excluded={};diagnostics={}
     weights=dict(SERIES)
     for s,w in SERIES.items():
-        try: f=initial_releases(s)
-        except RuntimeError as e:
-            if "does not exist in ALFRED" not in str(e): raise
-            excluded[s]="No ALFRED vintage history";weights.pop(s);continue
+        diag=diagnostics[s]={}
+        try: f=initial_releases(s,diag)
+        except Exception as e:
+            reason=str(e) if isinstance(e,(RuntimeError,ValueError)) else type(e).__name__
+            diag.update(status="excluded",reason=reason)
+            excluded[s]=reason;weights.pop(s);continue
         # Compare initial releases in observation order, then publish only after
         # both observations were released. CPI compares year-on-year inflation.
         v=f.value
@@ -69,9 +83,15 @@ def macro_test(g):
         valid=(aligned.date-aligned.release).dt.days<=max_age
         votes[s]=pd.Series(aligned.vote.where(valid).to_numpy(),index=g.index)
         coverage[s]=float(votes[s].notna().mean())
+        diag.update(status="ok",coverage=coverage[s],events=len(events))
+        if coverage[s]<.8:
+            diag.update(status="excluded",reason="Coverage below 80%")
+            excluded[s]=diag["reason"];weights.pop(s);votes.pop(s)
     matrix=pd.DataFrame(votes)
-    if len(weights)<3: raise RuntimeError("Insufficient vintage-backed macro series")
+    if len(weights)<3: return {"status":"unavailable","reason":"Fewer than three usable vintage-backed series","diagnostics":diagnostics,"coverage":coverage,"excluded":excluded}
     score=matrix.mul(pd.Series(weights)).sum(axis=1,min_count=len(weights))/sum(weights.values())
+    joint=float(score.notna().mean())
+    if joint<.8: return {"status":"unavailable","reason":"Joint coverage below 80%","diagnostics":diagnostics,"coverage":coverage,"excluded":excluded,"joint_coverage":joint}
     frame=g.copy()
     # Existing technical signals already lagged one session; macro release must
     # precede execution date. Missing macro blocks entries, not technical exits.
@@ -87,4 +107,4 @@ def macro_test(g):
         train={k:metrics(0,a,k) for k in candidates}
         winner=max(candidates,key=lambda k:train[k]["return_pct"]+train[k]["drawdown_pct"]+2*(train[k]["sharpe"] or 0) if train[k]["closed_trades"]>=2 else -1000)
         folds.append({"train_end":str(frame.index[a-1].date()),"test_start":str(frame.index[a].date()),"test_end":str(frame.index[b-1].date()),"selected":winner,"technical":metrics(a,b,"trend"),"combined":metrics(a,b,winner)})
-    return {"status":"ok","coverage":coverage,"weights":{k:v/sum(weights.values()) for k,v in weights.items()},"excluded":excluded,"folds":folds,"latest_score":float(score.iloc[-1]) if pd.notna(score.iloc[-1]) else None,"technical_return_pct":float((np.prod([1+x["technical"]["return_pct"]/100 for x in folds])-1)*100),"combined_return_pct":float((np.prod([1+x["combined"]["return_pct"]/100 for x in folds])-1)*100),"limitations":"Initial releases only, strict prior calendar release date, no intraday publication assumptions. Available vintage-backed series normalized to 100%; unavailable ALFRED series and banking data excluded. CPI and VIX directions are experimental. Same V0.6.1 risk engine for both arms; reset cash each fold. Previously inspected history, no pristine holdout."}
+    return {"status":"ok","diagnostics":diagnostics,"joint_coverage":joint,"coverage":coverage,"weights":{k:v/sum(weights.values()) for k,v in weights.items()},"excluded":excluded,"folds":folds,"latest_score":float(score.iloc[-1]) if pd.notna(score.iloc[-1]) else None,"technical_return_pct":float((np.prod([1+x["technical"]["return_pct"]/100 for x in folds])-1)*100),"combined_return_pct":float((np.prod([1+x["combined"]["return_pct"]/100 for x in folds])-1)*100),"limitations":"Initial releases only, strict prior calendar release date, no intraday publication assumptions. Available vintage-backed series normalized to 100%; unavailable ALFRED series and banking data excluded. CPI and VIX directions are experimental. Same V0.6.1 risk engine for both arms; reset cash each fold. Previously inspected history, no pristine holdout."}
