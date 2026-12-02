@@ -21,6 +21,7 @@ jobs:
       - run: git pull --ff-only origin main
       - run: python market.py
       - run: python indicators.py
+      - run: python strategy.py
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
