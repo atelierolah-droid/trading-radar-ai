@@ -22,6 +22,7 @@ jobs:
       - run: python market.py
       - run: python indicators.py
       - run: python strategy.py
+      - run: python backtest.py
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
