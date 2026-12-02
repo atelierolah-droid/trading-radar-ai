@@ -1,6 +1,12 @@
 name: Trading Radar Market Update
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '**.py'
+      - 'requirements.txt'
+      - '.github/workflows/market.yml'
   schedule:
     - cron: '7,22,37,52 * * * 1-5'
 permissions:
@@ -26,7 +32,7 @@ jobs:
       - run: python multi_backtest.py
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
-          RUN_OPTIMIZATION: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
+          RUN_OPTIMIZATION: ${{ github.event_name != 'schedule' && '1' || '0' }}
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
