@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 def bars(symbol):
     d=yf.Ticker(symbol).history(period="10y",interval="1d",auto_adjust=False,timeout=30)
     d.index=pd.Index(d.index.date)
-    return d.loc[d.index < datetime.now(timezone.utc).date(),["Open","Close"]].sort_index().dropna()
+    return d.loc[d.index < datetime.now(timezone.utc).date(),["Open","High","Low","Close"]].sort_index().dropna()
 
 def test():
     g=bars("GC=F")
