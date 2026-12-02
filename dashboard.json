@@ -1,6 +1,6 @@
 {
   "version": "0.2",
-  "updated": "2026-12-02T23:50:10.135399+00:00",
+  "updated": "2026-12-02T23:52:22.762912+00:00",
   "portfolio": {
     "cash_eur": 10000,
     "gold_oz": 0,
@@ -17,11 +17,11 @@
   },
   "spot": {
     "usd": 3646.77002,
-    "timestamp": "2026-12-02T23:49:46Z"
+    "timestamp": "2026-12-02T23:52:16Z"
   },
   "fx": {
     "time": "2026-12-02T23:00:00+00:00",
-    "close": 1.0845986604690552
+    "close": 1.0843634605407715
   },
   "day": [
     {
@@ -1194,7 +1194,7 @@
     },
     {
       "time": "2026-12-02T18:30:00-05:00",
-      "close": 3677.300048828125
+      "close": 3675.699951171875
     }
   ],
   "month": [
@@ -3088,7 +3088,7 @@
     },
     {
       "time": "2026-12-02T18:00:00-05:00",
-      "close": 3677.300048828125
+      "close": 3675.699951171875
     }
   ],
   "year": [
@@ -4098,7 +4098,7 @@
     },
     {
       "time": "2026-12-02T00:00:00-05:00",
-      "close": 3677.300048828125
+      "close": 3675.699951171875
     }
   ],
   "decade": [
@@ -14160,7 +14160,7 @@
     },
     {
       "time": "2026-12-02T00:00:00-05:00",
-      "close": 3677.300048828125
+      "close": 3675.699951171875
     }
   ],
   "macro": {
@@ -157211,9 +157211,248 @@
       "limitations": "Retrospective ranking across test folds is exploratory, not independent validation. Fold portfolios reset to cash; cooldown permits persistent BUY after N full sessions. Daily OHLC and previous-date FX; no spread or slippage. Training score uses return + negative drawdown + 2 Sharpe; ranking additionally penalizes fold return dispersion. No live trading."
     },
     "macro_intelligence": {
-      "status": "unavailable",
-      "error": "ValueError",
-      "reason": "invalid initial releases"
+      "status": "ok",
+      "diagnostics": {
+        "DFII10": {
+          "downloaded": 3109,
+          "missing": 131,
+          "early_release": 0,
+          "duplicates": 0,
+          "valid": 2978,
+          "release_first": "2015-01-05",
+          "release_last": "2026-12-02",
+          "observation_first": "2015-01-02",
+          "observation_last": "2026-12-01",
+          "status": "ok",
+          "coverage": 1.0,
+          "events": 2925
+        },
+        "DTWEXBGS": {
+          "status": "excluded",
+          "reason": "FRED DTWEXBGS: HTTP 400: Bad Request.  The series does not exist in ALFRED but may exist in FRED.  Try setting realtime_start and realtime_end to today's date or removing the realtime_start and realtime_end variables."
+        },
+        "DFF": {
+          "downloaded": 4353,
+          "missing": 0,
+          "early_release": 0,
+          "duplicates": 0,
+          "valid": 4353,
+          "release_first": "2015-01-05",
+          "release_last": "2026-12-02",
+          "observation_first": "2015-01-01",
+          "observation_last": "2026-12-01",
+          "status": "ok",
+          "coverage": 1.0,
+          "events": 2941
+        },
+        "CPIAUCSL": {
+          "downloaded": 142,
+          "missing": 1,
+          "early_release": 0,
+          "duplicates": 0,
+          "valid": 141,
+          "release_first": "2015-02-26",
+          "release_last": "2026-11-10",
+          "observation_first": "2015-01-01",
+          "observation_last": "2026-10-01",
+          "status": "ok",
+          "coverage": 1.0,
+          "events": 126
+        },
+        "VIXCLS": {
+          "downloaded": 3109,
+          "missing": 81,
+          "early_release": 33,
+          "duplicates": 0,
+          "valid": 2995,
+          "release_first": "2015-01-05",
+          "release_last": "2026-12-01",
+          "observation_first": "2015-01-02",
+          "observation_last": "2026-12-01",
+          "status": "ok",
+          "coverage": 1.0,
+          "events": 2957
+        }
+      },
+      "joint_coverage": 1.0,
+      "coverage": {
+        "DFII10": 1.0,
+        "DFF": 1.0,
+        "CPIAUCSL": 1.0,
+        "VIXCLS": 1.0
+      },
+      "weights": {
+        "DFII10": 0.46153846153846156,
+        "DFF": 0.23076923076923078,
+        "CPIAUCSL": 0.15384615384615388,
+        "VIXCLS": 0.15384615384615388
+      },
+      "excluded": {
+        "DTWEXBGS": "FRED DTWEXBGS: HTTP 400: Bad Request.  The series does not exist in ALFRED but may exist in FRED.  Try setting realtime_start and realtime_end to today's date or removing the realtime_start and realtime_end variables."
+      },
+      "folds": [
+        {
+          "train_end": "2021-05-26",
+          "test_start": "2021-05-27",
+          "test_end": "2022-10-11",
+          "selected": "combined",
+          "technical": {
+            "final_eur": 9913.07,
+            "return_pct": -0.87,
+            "cagr_pct": -0.63,
+            "drawdown_pct": -1.02,
+            "sharpe": -1.124,
+            "orders": 6,
+            "closed_trades": 3,
+            "win_rate_pct": 0.0,
+            "fees_eur": 11.32,
+            "halted": false,
+            "halt_date": null,
+            "exit_reasons": {
+              "stop": 3
+            }
+          },
+          "combined": {
+            "final_eur": 10087.94,
+            "return_pct": 0.88,
+            "cagr_pct": 0.64,
+            "drawdown_pct": -0.81,
+            "sharpe": 0.57,
+            "orders": 20,
+            "closed_trades": 10,
+            "win_rate_pct": 50.0,
+            "fees_eur": 32.34,
+            "halted": false,
+            "halt_date": null,
+            "exit_reasons": {
+              "stop": 5,
+              "signal": 5
+            }
+          }
+        },
+        {
+          "train_end": "2022-10-11",
+          "test_start": "2022-10-12",
+          "test_end": "2024-02-28",
+          "selected": "combined",
+          "technical": {
+            "final_eur": 9990.53,
+            "return_pct": -0.09,
+            "cagr_pct": -0.07,
+            "drawdown_pct": -0.5,
+            "sharpe": -0.125,
+            "orders": 4,
+            "closed_trades": 2,
+            "win_rate_pct": 50.0,
+            "fees_eur": 7.3,
+            "halted": false,
+            "halt_date": null,
+            "exit_reasons": {
+              "stop": 2
+            }
+          },
+          "combined": {
+            "final_eur": 9810.67,
+            "return_pct": -1.89,
+            "cagr_pct": -1.38,
+            "drawdown_pct": -2.45,
+            "sharpe": -1.239,
+            "orders": 26,
+            "closed_trades": 13,
+            "win_rate_pct": 23.08,
+            "fees_eur": 47.92,
+            "halted": false,
+            "halt_date": null,
+            "exit_reasons": {
+              "signal": 6,
+              "stop_gap": 3,
+              "stop": 4
+            }
+          }
+        },
+        {
+          "train_end": "2024-02-28",
+          "test_start": "2024-02-29",
+          "test_end": "2025-07-16",
+          "selected": "combined",
+          "technical": {
+            "final_eur": 10105.33,
+            "return_pct": 1.05,
+            "cagr_pct": 0.76,
+            "drawdown_pct": -0.37,
+            "sharpe": 1.219,
+            "orders": 2,
+            "closed_trades": 1,
+            "win_rate_pct": 100.0,
+            "fees_eur": 4.64,
+            "halted": false,
+            "halt_date": null,
+            "exit_reasons": {
+              "stop": 1
+            }
+          },
+          "combined": {
+            "final_eur": 10046.42,
+            "return_pct": 0.46,
+            "cagr_pct": 0.34,
+            "drawdown_pct": -1.45,
+            "sharpe": 0.275,
+            "orders": 30,
+            "closed_trades": 15,
+            "win_rate_pct": 40.0,
+            "fees_eur": 43.37,
+            "halted": false,
+            "halt_date": null,
+            "exit_reasons": {
+              "stop": 8,
+              "signal": 7
+            }
+          }
+        },
+        {
+          "train_end": "2025-07-16",
+          "test_start": "2025-07-17",
+          "test_end": "2026-12-01",
+          "selected": "combined",
+          "technical": {
+            "final_eur": 9950.27,
+            "return_pct": -0.5,
+            "cagr_pct": -0.36,
+            "drawdown_pct": -0.84,
+            "sharpe": -0.801,
+            "orders": 4,
+            "closed_trades": 2,
+            "win_rate_pct": 0.0,
+            "fees_eur": 5.1,
+            "halted": false,
+            "halt_date": null,
+            "exit_reasons": {
+              "stop": 2
+            }
+          },
+          "combined": {
+            "final_eur": 9898.68,
+            "return_pct": -1.01,
+            "cagr_pct": -0.74,
+            "drawdown_pct": -3.03,
+            "sharpe": -0.503,
+            "orders": 30,
+            "closed_trades": 15,
+            "win_rate_pct": 33.33,
+            "fees_eur": 31.5,
+            "halted": false,
+            "halt_date": null,
+            "exit_reasons": {
+              "stop": 12,
+              "signal": 3
+            }
+          }
+        }
+      ],
+      "latest_score": -0.15384615384615383,
+      "technical_return_pct": -0.4196923346075021,
+      "combined_return_pct": -1.575583826677296,
+      "limitations": "Initial releases only, strict prior calendar release date, no intraday publication assumptions. Available vintage-backed series normalized to 100%; unavailable ALFRED series and banking data excluded. CPI and VIX directions are experimental. Same V0.6.1 risk engine for both arms; reset cash each fold. Previously inspected history, no pristine holdout."
     }
   }
 }
