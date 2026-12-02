@@ -31,6 +31,15 @@ def compare():
       "breakout":(s>s.rolling(20).max().shift(1),s<s.rolling(10).min().shift(1)),
       "momentum":((momentum>0)&(rsi>55),(momentum<0)|(rsi<45)),
       "hybrid":(score>=3,score<=-3)}
+    # Regime uses only information available at signal close.
+    vol=s.pct_change().rolling(20).std()*np.sqrt(252)
+    bullish=(ema(50)>ema(200))&(s>ema(200))
+    bearish=(ema(50)<ema(200))&(s<ema(200))
+    lateral=~bullish&~bearish
+    high_vol=vol>.25
+    adaptive_buy=~high_vol&((bullish&(score>=3))|(lateral&rules["mean_reversion"][0]))
+    adaptive_sell=high_vol|bearish|(bullish&(score<=-3))|(lateral&rules["mean_reversion"][1])
+    rules["adaptive"]=(adaptive_buy&~adaptive_sell,adaptive_sell)
     for k,(buy,sell) in rules.items():
         g[k]=pd.Series(np.select([buy,sell],[1,-1],default=0),index=g.index).shift(1)
     g=g.iloc[200:].dropna()
@@ -49,7 +58,7 @@ def compare():
         v=pd.Series([10000.]+curve);ret=v.pct_change().dropna()
         years=(frame.index[-1]-frame.index[0]).days/365.25
         return {"final_eur":round(curve[-1],2),"return_pct":round((curve[-1]/10000-1)*100,2),"cagr_pct":round(((curve[-1]/10000)**(1/years)-1)*100,2),"drawdown_pct":round(float((v/v.cummax()-1).min())*100,2),"sharpe":round(float(ret.mean()/ret.std()*np.sqrt(252)),3) if ret.std()>0 else None,"orders":orders,"closed_trades":len(closed),"win_rate_pct":round(100*sum(x>0 for x in closed)/len(closed),2) if closed else None,"fees_eur":round(fees,2),"curve":[round(x,2) for x in curve]}
-    result={"status":"ok","rules":{"trend":"EMA50 vs EMA200","mean_reversion":"Below lower Bollinger and RSI <35; exit at middle band or RSI >60","breakout":"20-day closing high / 10-day closing low","momentum":"20-day return positive and RSI >55; exit negative return or RSI <45","hybrid":"V0.4 score +/-3"},"limitations":"Futures proxy; previous-date FX close; 0.1% each side; 30% entry allocation, no leverage; no spread, rollover, taxes or slippage. Previously inspected history means evaluation is not a pristine holdout. Each segment starts in cash."}
+    result={"status":"ok","rules":{"trend":"EMA50 vs EMA200","mean_reversion":"Below lower Bollinger and RSI <35; exit at middle band or RSI >60","breakout":"20-day closing high / 10-day closing low","momentum":"20-day return positive and RSI >55; exit negative return or RSI <45","hybrid":"V0.4 score +/-3","adaptive":"Bullish: hybrid; mixed trend: mean reversion; bearish or annualized 20-day volatility >25%: exit to cash"},"limitations":"Futures proxy; previous-date FX close; 0.1% each side; 30% entry allocation, no leverage; no spread, rollover, taxes or slippage. Previously inspected history means evaluation is not a pristine holdout. Each segment starts in cash."}
     for label,frame in [("development",g.iloc[:split]),("evaluation",g.iloc[split:]),("full",g)]:
         result[label]={"dates":[x.date().isoformat() for x in frame.index],"strategies":{k:simulate(frame,k) for k in [*rules,"passive","cash"]}}
     return result
