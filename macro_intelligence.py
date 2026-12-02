@@ -13,16 +13,23 @@ def initial_releases(s):
     import os
     key=os.getenv("FRED_API_KEY","").strip()
     if not key: raise RuntimeError("FRED_API_KEY required for initial-release history")
-    rows=[];offset=0
-    while True:
-        response=requests.get("https://api.stlouisfed.org/fred/series/observations",params={"series_id":s,"api_key":key,"file_type":"json","realtime_start":"1776-07-04","realtime_end":"9999-12-31","output_type":4,"observation_start":"2015-01-01","limit":10000,"offset":offset},timeout=45)
-        if not response.ok:
-            try: msg=str(response.json().get("error_message",""))[:300].replace(key,"[redacted]")
-            except Exception: msg="Non-JSON response"
-            raise RuntimeError(f"FRED {s}: HTTP {response.status_code}: {msg}")
-        d=response.json();batch=d["observations"];rows.extend(batch);offset+=len(batch)
-        if offset>=int(d["count"]): break
-        if not batch: raise ValueError("incomplete vintage pagination")
+    from datetime import date
+    rows=[]
+    # Restrict both observation and vintage windows. Keep the earliest release
+    # across all windows, including delayed observations.
+    for year in range(2015,date.today().year+1,3):
+        start=f"{year}-01-01"
+        end=min(date(year+2,12,31),date.today()).isoformat()
+        offset=0
+        while True:
+            response=requests.get("https://api.stlouisfed.org/fred/series/observations",params={"series_id":s,"api_key":key,"file_type":"json","realtime_start":start,"realtime_end":end,"output_type":4,"observation_start":"2015-01-01","limit":10000,"offset":offset},timeout=45)
+            if not response.ok:
+                try: msg=str(response.json().get("error_message",""))[:300].replace(key,"[redacted]")
+                except Exception: msg="Non-JSON response"
+                raise RuntimeError(f"FRED {s}: HTTP {response.status_code}: {msg}")
+            d=response.json();batch=d["observations"];rows.extend(batch);offset+=len(batch)
+            if offset>=int(d["count"]): break
+            if not batch: raise ValueError("incomplete vintage pagination")
     f=pd.DataFrame(rows)
     f["value"]=pd.to_numeric(f.value,errors="coerce")
     f["release"]=pd.to_datetime(f.realtime_start,errors="coerce")
