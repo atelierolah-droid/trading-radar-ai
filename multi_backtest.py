@@ -5,6 +5,8 @@ import pandas as pd
 from backtest import bars
 from risk import simulate_risk, CONFIG
 from dynamic_risk import simulate_dynamic
+from optimization import lab
+import os
 
 def compare():
     g=bars("GC=F")
@@ -70,11 +72,15 @@ def compare():
         result[label]["risk_strategies"]={k:simulate_risk(frame,k) for k in rules}
         result[label]["dynamic_strategies"]={k:simulate_dynamic(frame,k) for k in rules}
     result["dynamic_config"]={"atr_period":14,"atr_multiplier":2,"take_profit":None,"signal_reset":True,"risk":.005,"exposure":.30,"halt":.10}
+    if os.getenv('RUN_OPTIMIZATION')=='1': result['optimization']=lab(g,list(rules))
     return result
 
 if __name__=="__main__":
     p=Path("dashboard.json");d=json.loads(p.read_text())
-    try: d["multi_backtest"]=compare()
+    try:
+        previous=d.get("multi_backtest",{}).get("optimization")
+        d["multi_backtest"]=compare()
+        if previous and "optimization" not in d["multi_backtest"]: d["multi_backtest"]["optimization"]=previous
     except Exception as e:
         print("Multi backtest failed:",type(e).__name__)
         d["multi_backtest"]={"status":"unavailable","error":type(e).__name__}
