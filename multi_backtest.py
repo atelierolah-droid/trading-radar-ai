@@ -76,7 +76,7 @@ def compare():
     if os.getenv('RUN_OPTIMIZATION')=='1': result['optimization']=lab(g,list(rules))
     if os.getenv('RUN_OPTIMIZATION')=='1':
         try: result['macro_intelligence']=macro_test(g)
-        except Exception as e: result['macro_intelligence']={'status':'unavailable','error':type(e).__name__,'reason':str(e) if isinstance(e,RuntimeError) else 'Check FRED_API_KEY and initial-release data availability'}
+        except Exception as e: result['macro_intelligence']={'status':'unavailable','error':type(e).__name__,'reason':str(e) if isinstance(e,(RuntimeError,ValueError,TypeError,pd.errors.MergeError,KeyError)) else 'Check FRED_API_KEY and initial-release data availability'}
     return result
 
 if __name__=="__main__":
