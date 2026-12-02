@@ -1,0 +1,17 @@
+{
+  "name": "Trading Radar AI",
+  "short_name": "Trading Radar",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#111720",
+  "theme_color": "#111720",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
