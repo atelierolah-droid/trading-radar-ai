@@ -56,7 +56,10 @@ def macro_test(g):
         events=pd.DataFrame({"release":available,"observation":f.observation,"vote":np.sign(change)*(1 if s in ("CPIAUCSL","VIXCLS") else -1)}).dropna().sort_values(["release","observation"])
         # Ignore late releases of older observations, use only newest known signal.
         events=events[events.observation==events.observation.cummax()].drop_duplicates("release",keep="last")
-        left=pd.DataFrame({"date":g.index})
+        left=pd.DataFrame({"date":pd.to_datetime(g.index,utc=True).tz_convert(None).normalize().astype("datetime64[ns]")})
+        events["release"]=pd.to_datetime(events["release"],utc=True).dt.tz_convert(None).astype("datetime64[ns]")
+        events=events.sort_values("release")
+        if not left.date.is_monotonic_increasing: raise ValueError("Unsorted trading dates")
         aligned=pd.merge_asof(left,events,left_on="date",right_on="release",direction="backward",allow_exact_matches=False)
         max_age=100 if s=="CPIAUCSL" else 45
         valid=(aligned.date-aligned.release).dt.days<=max_age
