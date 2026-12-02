@@ -39,9 +39,13 @@ def initial_releases(s):
     return f
 
 def macro_test(g):
-    votes={};coverage={}
+    votes={};coverage={};excluded={}
+    weights=dict(SERIES)
     for s,w in SERIES.items():
-        f=initial_releases(s)
+        try: f=initial_releases(s)
+        except RuntimeError as e:
+            if "does not exist in ALFRED" not in str(e): raise
+            excluded[s]="No ALFRED vintage history";weights.pop(s);continue
         # Compare initial releases in observation order, then publish only after
         # both observations were released. CPI compares year-on-year inflation.
         v=f.value
@@ -66,7 +70,8 @@ def macro_test(g):
         votes[s]=pd.Series(aligned.vote.where(valid).to_numpy(),index=g.index)
         coverage[s]=float(votes[s].notna().mean())
     matrix=pd.DataFrame(votes)
-    score=matrix.mul(pd.Series(SERIES)).sum(axis=1,min_count=len(SERIES))/sum(SERIES.values())
+    if len(weights)<3: raise RuntimeError("Insufficient vintage-backed macro series")
+    score=matrix.mul(pd.Series(weights)).sum(axis=1,min_count=len(weights))/sum(weights.values())
     frame=g.copy()
     # Existing technical signals already lagged one session; macro release must
     # precede execution date. Missing macro blocks entries, not technical exits.
@@ -82,4 +87,4 @@ def macro_test(g):
         train={k:metrics(0,a,k) for k in candidates}
         winner=max(candidates,key=lambda k:train[k]["return_pct"]+train[k]["drawdown_pct"]+2*(train[k]["sharpe"] or 0) if train[k]["closed_trades"]>=2 else -1000)
         folds.append({"train_end":str(frame.index[a-1].date()),"test_start":str(frame.index[a].date()),"test_end":str(frame.index[b-1].date()),"selected":winner,"technical":metrics(a,b,"trend"),"combined":metrics(a,b,winner)})
-    return {"status":"ok","coverage":coverage,"weights":SERIES,"folds":folds,"latest_score":float(score.iloc[-1]) if pd.notna(score.iloc[-1]) else None,"technical_return_pct":float((np.prod([1+x["technical"]["return_pct"]/100 for x in folds])-1)*100),"combined_return_pct":float((np.prod([1+x["combined"]["return_pct"]/100 for x in folds])-1)*100),"limitations":"Initial releases only, strict prior calendar release date, no intraday publication assumptions. Five macro series normalized to 90% total weight; banking data excluded pending timestamped history. CPI and VIX directions are experimental. Same V0.6.1 risk engine for both arms; reset cash each fold. Previously inspected history, no pristine holdout."}
+    return {"status":"ok","coverage":coverage,"weights":{k:v/sum(weights.values()) for k,v in weights.items()},"excluded":excluded,"folds":folds,"latest_score":float(score.iloc[-1]) if pd.notna(score.iloc[-1]) else None,"technical_return_pct":float((np.prod([1+x["technical"]["return_pct"]/100 for x in folds])-1)*100),"combined_return_pct":float((np.prod([1+x["combined"]["return_pct"]/100 for x in folds])-1)*100),"limitations":"Initial releases only, strict prior calendar release date, no intraday publication assumptions. Available vintage-backed series normalized to 100%; unavailable ALFRED series and banking data excluded. CPI and VIX directions are experimental. Same V0.6.1 risk engine for both arms; reset cash each fold. Previously inspected history, no pristine holdout."}
