@@ -3,6 +3,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from backtest import bars
+from risk import simulate_risk, CONFIG
 
 def compare():
     g=bars("GC=F")
@@ -59,8 +60,11 @@ def compare():
         years=(frame.index[-1]-frame.index[0]).days/365.25
         return {"final_eur":round(curve[-1],2),"return_pct":round((curve[-1]/10000-1)*100,2),"cagr_pct":round(((curve[-1]/10000)**(1/years)-1)*100,2),"drawdown_pct":round(float((v/v.cummax()-1).min())*100,2),"sharpe":round(float(ret.mean()/ret.std()*np.sqrt(252)),3) if ret.std()>0 else None,"orders":orders,"closed_trades":len(closed),"win_rate_pct":round(100*sum(x>0 for x in closed)/len(closed),2) if closed else None,"fees_eur":round(fees,2),"curve":[round(x,2) for x in curve]}
     result={"status":"ok","rules":{"trend":"EMA50 vs EMA200","mean_reversion":"Below lower Bollinger and RSI <35; exit at middle band or RSI >60","breakout":"20-day closing high / 10-day closing low","momentum":"20-day return positive and RSI >55; exit negative return or RSI <45","hybrid":"V0.4 score +/-3","adaptive":"Bullish: hybrid; mixed trend: mean reversion; bearish or annualized 20-day volatility >25%: exit to cash"},"limitations":"Futures proxy; previous-date FX close; 0.1% each side; 30% entry allocation, no leverage; no spread, rollover, taxes or slippage. Previously inspected history means evaluation is not a pristine holdout. Each segment starts in cash."}
+    result["risk_config"]=CONFIG
+    result["risk_limitations"]="Daily OHLC, stop-first on ambiguous bars; gap stops at open; target gaps at target; drawdown checked at open/close, liquidation next open after close breach; exposure checked at entry/open, not continuously; approximate previous-day FX; no slippage or spread."
     for label,frame in [("development",g.iloc[:split]),("evaluation",g.iloc[split:]),("full",g)]:
         result[label]={"dates":[x.date().isoformat() for x in frame.index],"strategies":{k:simulate(frame,k) for k in [*rules,"passive","cash"]}}
+        result[label]["risk_strategies"]={k:simulate_risk(frame,k) for k in rules}
     return result
 
 if __name__=="__main__":
