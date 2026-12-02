@@ -23,6 +23,7 @@ jobs:
       - run: python indicators.py
       - run: python strategy.py
       - run: python backtest.py
+      - run: python multi_backtest.py
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
