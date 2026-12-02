@@ -4,6 +4,7 @@ import numpy as np
 import pandas as pd
 from backtest import bars
 from risk import simulate_risk, CONFIG
+from dynamic_risk import simulate_dynamic
 
 def compare():
     g=bars("GC=F")
@@ -15,6 +16,8 @@ def compare():
     g=g.dropna()
     g=g[(g.Open>0)&(g.Close>0)&(g.fx>0)]
     s=g.Close
+    tr=pd.concat([g.High-g.Low,(g.High-s.shift(1)).abs(),(g.Low-s.shift(1)).abs()],axis=1).max(axis=1)
+    g['atr_prev']=tr.ewm(alpha=1/14,adjust=False,min_periods=14).mean().shift(1)
     ema=lambda n:s.ewm(span=n,adjust=False,min_periods=n).mean()
     delta=s.diff()
     gain=delta.clip(lower=0).ewm(alpha=1/14,adjust=False,min_periods=14).mean()
@@ -65,6 +68,8 @@ def compare():
     for label,frame in [("development",g.iloc[:split]),("evaluation",g.iloc[split:]),("full",g)]:
         result[label]={"dates":[x.date().isoformat() for x in frame.index],"strategies":{k:simulate(frame,k) for k in [*rules,"passive","cash"]}}
         result[label]["risk_strategies"]={k:simulate_risk(frame,k) for k in rules}
+        result[label]["dynamic_strategies"]={k:simulate_dynamic(frame,k) for k in rules}
+    result["dynamic_config"]={"atr_period":14,"atr_multiplier":2,"take_profit":None,"signal_reset":True,"risk":.005,"exposure":.30,"halt":.10}
     return result
 
 if __name__=="__main__":
