@@ -6,6 +6,7 @@ from backtest import bars
 from risk import simulate_risk, CONFIG
 from dynamic_risk import simulate_dynamic
 from optimization import lab
+from macro_intelligence import macro_test
 import os
 
 def compare():
@@ -73,14 +74,19 @@ def compare():
         result[label]["dynamic_strategies"]={k:simulate_dynamic(frame,k) for k in rules}
     result["dynamic_config"]={"atr_period":14,"atr_multiplier":2,"take_profit":None,"signal_reset":True,"risk":.005,"exposure":.30,"halt":.10}
     if os.getenv('RUN_OPTIMIZATION')=='1': result['optimization']=lab(g,list(rules))
+    if os.getenv('RUN_OPTIMIZATION')=='1':
+        try: result['macro_intelligence']=macro_test(g)
+        except Exception as e: result['macro_intelligence']={'status':'unavailable','error':type(e).__name__,'reason':'Check FRED_API_KEY and initial-release data availability'}
     return result
 
 if __name__=="__main__":
     p=Path("dashboard.json");d=json.loads(p.read_text())
     try:
         previous=d.get("multi_backtest",{}).get("optimization")
+        previous_macro=d.get("multi_backtest",{}).get("macro_intelligence")
         d["multi_backtest"]=compare()
         if previous and "optimization" not in d["multi_backtest"]: d["multi_backtest"]["optimization"]=previous
+        if previous_macro and "macro_intelligence" not in d["multi_backtest"]: d["multi_backtest"]["macro_intelligence"]=previous_macro
     except Exception as e:
         print("Multi backtest failed:",type(e).__name__)
         d["multi_backtest"]={"status":"unavailable","error":type(e).__name__}
