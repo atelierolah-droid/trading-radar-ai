@@ -163,11 +163,11 @@ if __name__=="__main__":
                 f.index=pd.to_datetime(f.pop("time"),utc=True)
                 frames[s]=prepare(f,fx)
             start,end=pd.Timestamp(result["start"]),pd.Timestamp(result["end"])
-            result["experimental"]={"status":"ok","research":research(variant(frames),start,end),
+            from tactical_compare import compare
+            experiment=research(variant(frames),start,end)
+            result["experimental"]={"status":"ok","research":experiment,
                 "filters":diagnostics(frames,start,end),
-                "comparison":{"v071_selected_pct":result["walk_forward_return_pct"],
-                "v070_status":"unavailable: exact historical implementation not yet replayed",
-                "cash_pct":0.0}}
+                "comparison":compare(frames,fx,start,result,experiment)}
         except Exception as e:
             traceback.print_exc()
             result["experimental"]={"status":"unavailable","reason":type(e).__name__}
