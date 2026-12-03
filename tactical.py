@@ -148,6 +148,29 @@ if __name__=="__main__":
     except Exception as e:
         traceback.print_exc()
         result={"status":"unavailable","reason":type(e).__name__}
+    if result.get("status")=="ok":
+        try:
+            # Import the running module, not a second copy of the archive.
+            import sys
+            sys.modules["tactical"]=sys.modules[__name__]
+            from tactical_research import research
+            from tactical_filter_lab import diagnostics, variant
+            fx=pd.DataFrame(STORE["EURUSD=X"],columns=["time","Open","High","Low","Close","Volume"])
+            fx.index=pd.to_datetime(fx.pop("time"),utc=True)
+            frames={}
+            for s in ASSETS:
+                f=pd.DataFrame(STORE[s],columns=["time","Open","High","Low","Close","Volume"])
+                f.index=pd.to_datetime(f.pop("time"),utc=True)
+                frames[s]=prepare(f,fx)
+            start,end=pd.Timestamp(result["start"]),pd.Timestamp(result["end"])
+            result["experimental"]={"status":"ok","research":research(variant(frames),start,end),
+                "filters":diagnostics(frames,start,end),
+                "comparison":{"v071_selected_pct":result["walk_forward_return_pct"],
+                "v070_status":"unavailable: exact historical implementation not yet replayed",
+                "cash_pct":0.0}}
+        except Exception as e:
+            traceback.print_exc()
+            result["experimental"]={"status":"unavailable","reason":type(e).__name__}
     raw=json.dumps(STORE,allow_nan=False,separators=(",",":")).encode()
     ARCHIVE.write_bytes(gzip.compress(raw,mtime=0))
     result.update({"version":"0.7.1","updated":datetime.now(timezone.utc).isoformat(),"diagnostics":DIAG,"provenance":{"run_id":os.getenv("GITHUB_RUN_ID"),"run_attempt":os.getenv("GITHUB_RUN_ATTEMPT"),"source_sha":os.getenv("GITHUB_SHA"),"archive_sha256":hashlib.sha256(ARCHIVE.read_bytes()).hexdigest(),"source":"Yahoo Finance via yfinance"}})
