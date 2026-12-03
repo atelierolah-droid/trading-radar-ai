@@ -1,0 +1,20 @@
+name: Tactical experimental validation
+on:
+  push:
+    branches: [tactical-v072]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy pandas yfinance
+      - run: python -m py_compile tactical.py tactical_research.py tactical_filter_lab.py tactical_compare.py tactical_v070.py
+      - run: python -m unittest test_tactical_research
+      - run: node --check tactical.js
