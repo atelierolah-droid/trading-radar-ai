@@ -1,4 +1,4 @@
-import json
+import json, os, gzip, hashlib, traceback
 from datetime import datetime, timezone
 from pathlib import Path
 import numpy as np
@@ -8,7 +8,10 @@ import yfinance as yf
 CAPITAL=2000.
 FEE=.0015 # per side, includes assumed spread/slippage
 ASSETS=["GLD","SLV","SPY","QQQ","NVDA","TSLA","MSFT","AAPL","USO","BTC-USD"]
-RULES=["momentum","breakout","reversion"]
+RULES=["momentum","breakout","reversion","NO TRADE"]
+DIAG={}
+ARCHIVE=Path("tactical_archive.json.gz")
+STORE=json.loads(gzip.decompress(ARCHIVE.read_bytes())) if ARCHIVE.exists() else {}
 def bars(symbol):
     f=yf.Ticker(symbol).history(period="60d",interval="15m",auto_adjust=False,raise_errors=True)
     f.index=pd.to_datetime(f.index,utc=True)
@@ -16,6 +19,14 @@ def bars(symbol):
     f=f[f.index+pd.Timedelta(minutes=15)<=pd.Timestamp.now(tz="UTC")-pd.Timedelta(minutes=15)]
     f=f[["Open","High","Low","Close","Volume"]].dropna()
     f=f[(f[["Open","High","Low","Close"]]>0).all(axis=1)]
+    f=f[(f.High>=f[["Open","Close","Low"]].max(axis=1)) & (f.Low<=f[["Open","Close","High"]].min(axis=1))]
+    old=pd.DataFrame(STORE.get(symbol,[]),columns=["time","Open","High","Low","Close","Volume"])
+    old.index=pd.to_datetime(old.pop("time"),utc=True)
+    fresh=len(f); last=f.index.max() if fresh else None
+    f=pd.concat([old,f]).sort_index(); f=f[~f.index.duplicated(keep="last")]
+    f=f[f.index>=pd.Timestamp.now(tz="UTC")-pd.Timedelta(days=365)]
+    STORE[symbol]=[[t.isoformat(),*map(float,row)] for t,row in zip(f.index,f.to_numpy())]
+    DIAG[symbol]={"fresh_bars":fresh,"archive_bars":len(f),"first":f.index.min().isoformat() if len(f) else None,"last":f.index.max().isoformat() if len(f) else None,"provider_last":last.isoformat() if last is not None else None,"gap_over_15m":int((f.index.to_series().diff()>pd.Timedelta(minutes=15)).sum())}
     if len(f)<200: raise ValueError("insufficient bars")
     return f
 
@@ -30,9 +41,21 @@ def prepare(f,fx):
     # Only use FX bars completed strictly before asset bar opens.
     f["fx"]=fx.Close.reindex(f.index-pd.Timedelta(minutes=15),method="ffill",tolerance=pd.Timedelta(days=4)).to_numpy()
     f["strength"]=c.pct_change(8).abs()/ (f.atr/c)
+    # Completed UTC buckets only; no partial bucket or future close.
+    for hours in (1,4):
+        grouped=c.resample(f"{hours}h",label="right",closed="left").agg(["last","count"])
+        grouped=grouped[grouped["count"]==hours*4]["last"]
+        trend=(grouped>grouped.ewm(span=20,min_periods=20).mean()).astype(int)
+        f[f"trend{hours}"]=trend.reindex(f.index+pd.Timedelta(minutes=15),method="ffill",tolerance=pd.Timedelta(days=4)).to_numpy()
+    vol=f.atr/c
+    allowed=(vol>=.0015)&(vol<=.025)&(4*vol>=8*FEE)&(f.trend1==1)&(f.trend4==1)
+    for k in RULES[:-1]:
+        f[k]=(f[k].astype(bool)&allowed).astype(int)
+    f["NO TRADE"]=0
     return f
 
 def simulate(frames,rule,start,end):
+    if rule=="NO TRADE": return {"return_pct":0.,"equity_eur":CAPITAL,"drawdown_pct":0.,"fees_eur":0.,"closed_trades":0,"win_rate_pct":None,"halted":False,"open_positions":0,"trades":[],"curve":[]}
     # Signals at completed bar, entry at next available bar open. No overnight
     # assumption: gaps execute at actual next open. Portfolio shared across assets.
     events={}
@@ -51,7 +74,7 @@ def simulate(frames,rule,start,end):
         valid=[(s,r,p) for s,r,p in rows if np.isfinite(r.fx) and r.fx>0]
         for s,r,p in valid: marks[s]=r.Open/r.fx
         eq=equity()
-        if day!=t.date(): day=t.date();day_equity=eq;day_halt=False
+        if day!=t.date(): day=t.date();day_equity=curve[-1][1] if curve else CAPITAL;day_halt=False
         if eq<=day_equity-40: day_halt=True
         if eq<=peak-200: halt=True
         exited=set()
@@ -63,6 +86,7 @@ def simulate(frames,rule,start,end):
         for s,r,p in sorted(valid,key=lambda x:float(x[2].strength) if np.isfinite(x[2].strength) else -1,reverse=True):
             if halt or day_halt or s in positions or s in exited or len(positions)>=3 or p[rule]!=1: continue
             op=r.Open/r.fx;distance=2*p.atr/r.fx
+            if not np.isfinite(distance) or 2*distance/op<8*FEE: continue
             if not np.isfinite(distance) or not 0<distance<op: continue
             qty=min(10/(distance+FEE*(2*op-distance)),cash/(op*(1+FEE)),equity()*.35/(op*(1+FEE)))
             if qty*op<25: continue
@@ -81,26 +105,50 @@ def simulate(frames,rule,start,end):
     vals=np.array([CAPITAL]+[x[1] for x in curve])
     return {"return_pct":float((vals[-1]/CAPITAL-1)*100),"equity_eur":float(vals[-1]),"drawdown_pct":float((vals/np.maximum.accumulate(vals)-1).min()*100),"fees_eur":fees,"closed_trades":len(trades),"win_rate_pct":100*sum(x["pnl_eur"]>0 for x in trades)/len(trades) if trades else None,"halted":halt,"open_positions":len(positions),"trades":trades,"curve":curve[::16]+(curve[-1:] if curve else [])}
 
+def benchmark(frames,start,end):
+    # Equal initial allocations, uninvested slices remain cash until first bar.
+    pieces=[]
+    for f in frames.values():
+        g=f.loc[(f.index>=start)&(f.index<end)].dropna(subset=["fx"])
+        if g.empty: continue
+        entry=g.Open.iloc[0]/g.fx.iloc[0]
+        pieces.append((g.Close/g.fx)/entry*(1-FEE)/(1+FEE))
+    if not pieces: return {"return_pct":0.,"drawdown_pct":0.}
+    v=pd.concat(pieces,axis=1).sort_index().ffill().fillna(1).sum(axis=1)
+    v=(v+len(frames)-len(pieces))/len(frames)
+    a=np.r_[1.,v.to_numpy()]
+    return {"return_pct":float((a[-1]-1)*100),"drawdown_pct":float((a/np.maximum.accumulate(a)-1).min()*100)}
+
 def run():
     fx=bars("EURUSD=X");frames={};errors={};scanner=[]
     for s in ASSETS:
         try:
             f=prepare(bars(s),fx);frames[s]=f
-            row=f.iloc[-1];age=(pd.Timestamp.now(tz="UTC")-f.index[-1]).total_seconds()/60
-            scanner.append({"asset":s,"as_of":f.index[-1].isoformat(),"price_usd":float(row.Close),"signals":[k for k in RULES if row[k]==1] if age<=60 else [],"status":"recent" if age<=60 else "stale_or_closed"})
+            row=f.iloc[-1];age=(pd.Timestamp.now(tz="UTC")-f.index[-1]-pd.Timedelta(minutes=15)).total_seconds()/60
+            DIAG[s].update({"fx_coverage":float(f.fx.notna().mean()),"trend1_coverage":float(f.trend1.notna().mean()),"trend4_coverage":float(f.trend4.notna().mean()),"filtered_signals":{k:int(f[k].sum()) for k in RULES[:-1]}})
+            scanner.append({"asset":s,"as_of":f.index[-1].isoformat(),"price_usd":float(row.Close),"age_minutes":age,"signals":[k for k in RULES[:-1] if row[k]==1] if age<=60 else [],"status":"recent" if age<=60 else "stale_or_closed"})
         except Exception as e: errors[s]=type(e).__name__
-    if len(frames)<3: return {"status":"unavailable","errors":errors,"scanner":scanner}
-    start=max(f.index[0] for f in frames.values())+pd.Timedelta(days=2)
+    if len(frames)!=len(ASSETS): return {"status":"unavailable","reason":"incomplete fixed universe","errors":errors,"scanner":scanner}
+    start=max(f.index[0] for f in frames.values())+pd.Timedelta(days=7)
     end=min(f.index[-1] for f in frames.values())+pd.Timedelta(minutes=15)
     if end-start<pd.Timedelta(days=20): return {"status":"unavailable","reason":"insufficient common history","errors":errors,"scanner":scanner}
-    split=start+(end-start)*.7
-    train={k:simulate(frames,k,start,split) for k in RULES}
-    selected=max(RULES,key=lambda k:train[k]["return_pct"]+train[k]["drawdown_pct"] if train[k]["closed_trades"]>=5 else -1000)
-    evaluation={k:simulate(frames,k,split,end) for k in RULES}
-    return {"status":"ok","version":"0.7","capital_eur":CAPITAL,"scanner":scanner,"errors":errors,"start":start.isoformat(),"split":split.isoformat(),"end":end.isoformat(),"selected":selected,"training":train,"evaluation":evaluation,"limitations":"Research only; 60-day Yahoo 15-minute history, delayed data, fixed universe with selection bias, 70/30 chronological split not long-term validation. No live orders. Fees plus assumed slippage 0.15% per side; gaps can exceed risk limits. FX approximate; missing bars and closed markets delay exits. Open positions marked, not liquidated. No leverage. Separate hypothetical sleeve, not additive to existing core simulation."}
+    edges=[start+(end-start)*x for x in [.4,.55,.7,.85,1]]
+    folds=[]
+    for a,b in zip(edges,edges[1:]):
+        train={k:simulate(frames,k,start,a) for k in RULES}
+        eligible=[k for k in RULES[:-1] if train[k]["closed_trades"]>=10 and train[k]["return_pct"]>0 and not train[k]["halted"] and train[k]["return_pct"]+train[k]["drawdown_pct"]>0]
+        selected=max(eligible,key=lambda k:train[k]["return_pct"]+train[k]["drawdown_pct"]) if eligible else "NO TRADE"
+        test={k:simulate(frames,k,a,b) for k in RULES}
+        folds.append({"start":a.isoformat(),"end":b.isoformat(),"selected":selected,"training":train,"evaluation":test,"benchmark":benchmark(frames,a,b)})
+    compounded=float((np.prod([1+x["evaluation"][x["selected"]]["return_pct"]/100 for x in folds])-1)*100)
+    return {"status":"ok","capital_eur":CAPITAL,"scanner":scanner,"errors":errors,"start":start.isoformat(),"end":end.isoformat(),"folds":folds,"selected":folds[-1]["selected"],"walk_forward_return_pct":compounded,"limitations":"Research only. Four expanding folds, independently reset capital, no pristine holdout. Fixed universe, historical Yahoo data may be revised; archive retains latest provider values, not point-in-time vintages. UTC complete 1h/4h buckets omit partial sessions; FX approximate; gaps can exceed limits. Benchmark equal weight, fractional positions, entry cost and estimated exit cost, no dividends. Strategy marks open positions without exit fee. No live orders or persistent paper positions. Archive rolling 365 days."}
 
 if __name__=="__main__":
     try: result=run()
-    except Exception as e: result={"status":"unavailable","reason":type(e).__name__}
-    result["updated"]=datetime.now(timezone.utc).isoformat()
+    except Exception as e:
+        traceback.print_exc()
+        result={"status":"unavailable","reason":type(e).__name__}
+    raw=json.dumps(STORE,allow_nan=False,separators=(",",":")).encode()
+    ARCHIVE.write_bytes(gzip.compress(raw,mtime=0))
+    result.update({"version":"0.7.1","updated":datetime.now(timezone.utc).isoformat(),"diagnostics":DIAG,"provenance":{"run_id":os.getenv("GITHUB_RUN_ID"),"run_attempt":os.getenv("GITHUB_RUN_ATTEMPT"),"source_sha":os.getenv("GITHUB_SHA"),"archive_sha256":hashlib.sha256(ARCHIVE.read_bytes()).hexdigest(),"source":"Yahoo Finance via yfinance"}})
     Path("tactical.json").write_text(json.dumps(result,allow_nan=False,indent=2))
