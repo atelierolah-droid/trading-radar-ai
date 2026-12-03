@@ -23,11 +23,13 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install -r requirements.txt
+      - run: git pull --ff-only origin main
+      - run: python -m py_compile tactical.py
       - run: python tactical.py
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add tactical.json
+          git add tactical.json tactical_archive.json.gz
           git diff --cached --quiet || git commit -m "Update tactical research snapshot"
           for i in 1 2 3; do
             git pull --rebase origin main && git push && exit 0
