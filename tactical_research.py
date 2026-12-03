@@ -24,6 +24,8 @@ def candidate(frames, params):
             raw &= rsi <= rsi_max
         vol = f.atr/c
         allowed = (vol>=.0015)&(vol<=.025)&(4*vol>=8*FEE)&(f.trend1==1)&(f.trend4==1)
+        from tactical_filter_lab import masks
+        allowed &= masks(f, symbol).all(axis=1)
         f["reversion"] = (raw & allowed).astype(int)
         out[symbol] = f
     return out
@@ -63,4 +65,4 @@ def research(frames, start, end):
                       "trials":trials,"test":metrics(test),"baseline":metrics(baseline)})
     return {"version":"0.7.2","experimental":True,"capital_eur":CAPITAL,
             "folds":folds,"return_pct":float((np.prod([1+f["test"]["return_pct"]/100 for f in folds])-1)*100),
-            "limitations":"Research only; same risk engine and legacy freshness filters. Inner windows reset capital; no pristine holdout. RSI and Bollinger grid fixed in advance; no ATR or risk tuning."}
+            "limitations":"Research only; same risk engine and stricter signal freshness filters. Inner windows reset capital; no pristine holdout. RSI and Bollinger grid fixed in advance; no ATR or risk tuning."}
