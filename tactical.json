@@ -6,7 +6,7 @@
       "asset": "GLD",
       "as_of": "2026-12-04T20:45:00+00:00",
       "price_usd": 346.8299865722656,
-      "age_minutes": 2486.5022488000004,
+      "age_minutes": 2532.7929931000003,
       "signals": [],
       "status": "stale_or_closed"
     },
@@ -14,7 +14,7 @@
       "asset": "SLV",
       "as_of": "2026-12-04T20:45:00+00:00",
       "price_usd": 41.709999084472656,
-      "age_minutes": 2486.5049419166667,
+      "age_minutes": 2532.7960003666667,
       "signals": [],
       "status": "stale_or_closed"
     },
@@ -22,7 +22,7 @@
       "asset": "SPY",
       "as_of": "2026-12-04T20:45:00+00:00",
       "price_usd": 728.1599731445312,
-      "age_minutes": 2486.5082267666667,
+      "age_minutes": 2532.7990595666665,
       "signals": [],
       "status": "stale_or_closed"
     },
@@ -30,7 +30,7 @@
       "asset": "QQQ",
       "as_of": "2026-12-04T20:45:00+00:00",
       "price_usd": 654.5499877929688,
-      "age_minutes": 2486.5117659000002,
+      "age_minutes": 2532.8022285166667,
       "signals": [],
       "status": "stale_or_closed"
     },
@@ -38,7 +38,7 @@
       "asset": "NVDA",
       "as_of": "2026-12-04T20:45:00+00:00",
       "price_usd": 138.6300048828125,
-      "age_minutes": 2486.5150609833336,
+      "age_minutes": 2532.805870683333,
       "signals": [],
       "status": "stale_or_closed"
     },
@@ -46,7 +46,7 @@
       "asset": "TSLA",
       "as_of": "2026-12-04T20:45:00+00:00",
       "price_usd": 410.5,
-      "age_minutes": 2486.518489233333,
+      "age_minutes": 2532.808648816667,
       "signals": [],
       "status": "stale_or_closed"
     },
@@ -54,7 +54,7 @@
       "asset": "MSFT",
       "as_of": "2026-12-04T20:45:00+00:00",
       "price_usd": 450.0199890136719,
-      "age_minutes": 2486.522438416667,
+      "age_minutes": 2532.81183175,
       "signals": [],
       "status": "stale_or_closed"
     },
@@ -62,7 +62,7 @@
       "asset": "AAPL",
       "as_of": "2026-12-04T20:45:00+00:00",
       "price_usd": 345.69000244140625,
-      "age_minutes": 2486.52567795,
+      "age_minutes": 2532.8149784833336,
       "signals": [],
       "status": "stale_or_closed"
     },
@@ -70,15 +70,15 @@
       "asset": "USO",
       "as_of": "2026-12-04T20:45:00+00:00",
       "price_usd": 138.6199951171875,
-      "age_minutes": 2486.5295435166668,
+      "age_minutes": 2532.8179830500003,
       "signals": [],
       "status": "stale_or_closed"
     },
     {
       "asset": "BTC-USD",
-      "as_of": "2026-12-06T13:45:00+00:00",
-      "price_usd": 46019.5390625,
-      "age_minutes": 26.533348216666663,
+      "as_of": "2026-12-06T14:30:00+00:00",
+      "price_usd": 46243.53125,
+      "age_minutes": 27.82151041666667,
       "signals": [],
       "status": "recent"
     }
@@ -10396,10 +10396,10 @@
       },
       "evaluation": {
         "momentum": {
-          "return_pct": -3.150349021076082,
-          "equity_eur": 1936.9930195784784,
-          "drawdown_pct": -3.150349021076082,
-          "fees_eur": 21.021434825622485,
+          "return_pct": -3.1517098954795597,
+          "equity_eur": 1936.9658020904087,
+          "drawdown_pct": -3.1517098954795597,
+          "fees_eur": 21.021379647242572,
           "closed_trades": 10,
           "win_rate_pct": 10.0,
           "halted": false,
@@ -10482,8 +10482,8 @@
               "entry_time": "2026-11-26T00:15:00+00:00",
               "exit_time": "2026-11-26T00:45:00+00:00",
               "entry_eur": 55483.666926892365,
-              "exit_eur": 55042.02122040768,
-              "pnl_eur": -7.4694011187038996,
+              "exit_eur": 55040.912729381605,
+              "pnl_eur": -7.483011389474427,
               "reason": "stop"
             },
             {
@@ -10491,8 +10491,8 @@
               "entry_time": "2026-11-26T01:00:00+00:00",
               "exit_time": "2026-11-26T15:00:00+00:00",
               "entry_eur": 55050.88140091823,
-              "exit_eur": 54584.862211792795,
-              "pnl_eur": -7.78375092680858,
+              "exit_eur": 54583.753964058225,
+              "pnl_eur": -7.797358144107761,
               "reason": "stop"
             }
           ],
@@ -10675,35 +10675,35 @@
             ],
             [
               "2026-11-26T01:15:00+00:00",
-              1946.9085503048577
+              1946.8949251150998
             ],
             [
               "2026-11-26T05:15:00+00:00",
-              1950.1084669355416
+              1950.0948193515774
             ],
             [
               "2026-11-26T09:15:00+00:00",
-              1946.5043824617298
+              1946.4907601004888
             ],
             [
               "2026-11-26T13:15:00+00:00",
-              1947.7412969355141
+              1947.7276659178856
             ],
             [
               "2026-11-26T17:15:00+00:00",
-              1936.9930195784784
+              1936.9658020904087
             ],
             [
               "2026-11-26T19:00:00+00:00",
-              1936.9930195784784
+              1936.9658020904087
             ]
           ]
         },
         "breakout": {
-          "return_pct": -2.585430440082981,
-          "equity_eur": 1948.2913911983403,
-          "drawdown_pct": -2.585430440082981,
-          "fees_eur": 12.839042294851858,
+          "return_pct": -2.5861121834526157,
+          "equity_eur": 1948.2777563309478,
+          "drawdown_pct": -2.5861121834526157,
+          "fees_eur": 12.83902181182623,
           "closed_trades": 6,
           "win_rate_pct": 0.0,
           "halted": false,
@@ -10759,8 +10759,8 @@
               "entry_time": "2026-11-26T00:15:00+00:00",
               "exit_time": "2026-11-26T00:45:00+00:00",
               "entry_eur": 55483.666926892365,
-              "exit_eur": 55042.02122040768,
-              "pnl_eur": -7.482899897656125,
+              "exit_eur": 55040.912729381605,
+              "pnl_eur": -7.49653476504875,
               "reason": "stop"
             }
           ],
@@ -10943,27 +10943,27 @@
             ],
             [
               "2026-11-26T01:15:00+00:00",
-              1948.2913911983403
+              1948.2777563309478
             ],
             [
               "2026-11-26T05:15:00+00:00",
-              1948.2913911983403
+              1948.2777563309478
             ],
             [
               "2026-11-26T09:15:00+00:00",
-              1948.2913911983403
+              1948.2777563309478
             ],
             [
               "2026-11-26T13:15:00+00:00",
-              1948.2913911983403
+              1948.2777563309478
             ],
             [
               "2026-11-26T17:15:00+00:00",
-              1948.2913911983403
+              1948.2777563309478
             ],
             [
               "2026-11-26T19:00:00+00:00",
-              1948.2913911983403
+              1948.2777563309478
             ]
           ]
         },
@@ -16317,7 +16317,7 @@
   "walk_forward_return_pct": 0.0,
   "limitations": "Research only. Four expanding folds, independently reset capital, no pristine holdout. Fixed universe, historical Yahoo data may be revised; archive retains latest provider values, not point-in-time vintages. UTC complete 1h/4h buckets omit partial sessions; FX approximate; gaps can exceed limits. Benchmark equal weight, fractional positions, entry cost and estimated exit cost, no dividends. Strategy marks open positions without exit fee. No live orders or persistent paper positions. Archive rolling 365 days.",
   "version": "0.7.1",
-  "updated": "2026-12-06T14:26:50.187082+00:00",
+  "updated": "2026-12-06T15:13:02.038984+00:00",
   "diagnostics": {
     "EURUSD=X": {
       "fresh_bars": 5587,
@@ -16472,15 +16472,15 @@
       }
     },
     "BTC-USD": {
-      "fresh_bars": 5720,
-      "archive_bars": 6008,
+      "fresh_bars": 5723,
+      "archive_bars": 6011,
       "first": "2026-10-05T00:00:00+00:00",
-      "last": "2026-12-06T13:45:00+00:00",
-      "provider_last": "2026-12-06T13:45:00+00:00",
+      "last": "2026-12-06T14:30:00+00:00",
+      "provider_last": "2026-12-06T14:30:00+00:00",
       "gap_over_15m": 0,
       "fx_coverage": 1.0,
-      "trend1_coverage": 0.9995006657789614,
-      "trend4_coverage": 0.997503328894807,
+      "trend1_coverage": 0.9995009149891865,
+      "trend4_coverage": 0.9975045749459325,
       "filtered_signals": {
         "momentum": 124,
         "breakout": 18,
@@ -16489,10 +16489,10 @@
     }
   },
   "provenance": {
-    "run_id": "47660828294",
+    "run_id": "47665493197",
     "run_attempt": "1",
-    "source_sha": "a2225a767fc467ee691c618fd157a4d7ad592adf",
-    "archive_sha256": "ceaad61f4a917ad9a80acdc45986e701e6b37a1a37f70f6797693c6917db3081",
+    "source_sha": "5927dde3277058c54215780f7d8e559b63476f8b",
+    "archive_sha256": "a4380c58ab115a1c7fac253eef7b671a711d6fe2dd0cb16649fd1b814e06b30c",
     "source": "Yahoo Finance via yfinance"
   }
 }
