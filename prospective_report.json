@@ -28,8 +28,8 @@
     "filled": 0,
     "expired": 0
   },
-  "observations": 19,
-  "journal_hash": "32d4fe4178b832489712e2b01837799f88e720c13377764cbc4ae68a62745187",
+  "observations": 20,
+  "journal_hash": "a200bfd4d9040235172ad63bdb75153211585aa6c0a5cc4c598562658deeeef9",
   "limitations": "Experimental paper simulation; no real orders. Equity reflects last completed mark.",
   "accounting_audit": {
     "Core": {
@@ -51,7 +51,7 @@
   },
   "synchronized_risk": {
     "status": "ok",
-    "time": "2026-12-13T23:43:14.697081+00:00",
+    "time": "2026-12-13T23:47:29.831547+00:00",
     "equity_eur": 10000.0,
     "exposure_eur": 0.0,
     "exposure_pct": 0.0,
@@ -120,11 +120,82 @@
       {
         "time": "2026-12-13T23:43:14.697081+00:00",
         "equity_eur": 10000.0
+      },
+      {
+        "time": "2026-12-13T23:47:29.831547+00:00",
+        "equity_eur": 10000.0
       }
     ],
     "reference_history": [],
     "reference_return_pct": null,
     "core_excess_return_pct": null,
     "comparison_status": "unavailable"
+  },
+  "live_validation": {
+    "version": "0.9.4",
+    "quality": {
+      "GLD": {
+        "status": "stale_or_invalid",
+        "completed": 1730,
+        "invalid": 52,
+        "latest": "2026-12-11T20:45:00+00:00"
+      },
+      "SLV": {
+        "status": "stale_or_invalid",
+        "completed": 1730,
+        "invalid": 52,
+        "latest": "2026-12-11T20:45:00+00:00"
+      },
+      "SPY": {
+        "status": "stale_or_invalid",
+        "completed": 1730,
+        "invalid": 52,
+        "latest": "2026-12-11T20:45:00+00:00"
+      },
+      "QQQ": {
+        "status": "stale_or_invalid",
+        "completed": 1730,
+        "invalid": 52,
+        "latest": "2026-12-11T20:45:00+00:00"
+      },
+      "NVDA": {
+        "status": "stale_or_invalid",
+        "completed": 1730,
+        "invalid": 52,
+        "latest": "2026-12-11T20:45:00+00:00"
+      },
+      "TSLA": {
+        "status": "stale_or_invalid",
+        "completed": 1730,
+        "invalid": 52,
+        "latest": "2026-12-11T20:45:00+00:00"
+      },
+      "MSFT": {
+        "status": "stale_or_invalid",
+        "completed": 1730,
+        "invalid": 52,
+        "latest": "2026-12-11T20:45:00+00:00"
+      },
+      "AAPL": {
+        "status": "stale_or_invalid",
+        "completed": 1730,
+        "invalid": 52,
+        "latest": "2026-12-11T20:45:00+00:00"
+      },
+      "USO": {
+        "status": "stale_or_invalid",
+        "completed": 1730,
+        "invalid": 52,
+        "latest": "2026-12-11T20:45:00+00:00"
+      },
+      "BTC-USD": {
+        "status": "fresh",
+        "completed": 6718,
+        "invalid": 0,
+        "latest": "2026-12-13T23:15:00+00:00"
+      }
+    },
+    "benchmark_initialized": false,
+    "virtual_fills": 0
   }
 }
