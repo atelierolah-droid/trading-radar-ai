@@ -1,7 +1,7 @@
-name: Macro V0.6.6 Validation
+name: Macro V0.6.6.1 Validation
 on:
   push:
-    branches: [macro-v066]
+    branches: [macro-v0661]
   workflow_dispatch:
 permissions:
   contents: read
@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   validate:
-    if: github.ref == 'refs/heads/macro-v066'
+    if: github.ref == 'refs/heads/macro-v0661'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
