@@ -1,0 +1,29 @@
+name: System Audit V0.8.9
+on:
+  push:
+    branches: [audit-v089]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    if: github.ref == 'refs/heads/audit-v089'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt exchange-calendars==4.11.3
+      - run: python -m unittest -v test_system_audit test_integration test_end_to_end
+      - run: python system_audit.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: system-audit-report
+          path: system_audit_report.json
+          if-no-files-found: error
