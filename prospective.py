@@ -22,7 +22,7 @@ def verify(s):
     cash=8000.;pos={}
     for e in s["orders"]:
         a=e["asset"];q=e["qty"];v=q*e["fill"];fee=e["fee"]
-        if q<=0 or v<=0 or fee<0:raise ValueError("invalid fill")
+        if not all(math.isfinite(z) for z in (q,v,fee)) or q<=0 or v<=0 or fee<0:raise ValueError("invalid fill")
         old,basis=pos.get(a,(0.,0.))
         if e["side"]=="BUY":cash-=v+fee;pos[a]=(old+q,basis+v+fee)
         elif e["side"]=="SELL" and q<=old+1e-9:
@@ -36,6 +36,7 @@ def verify(s):
     for a,(q,b) in pos.items():
         if abs(q-s["positions"][a]["qty"])>1e-6 or abs(b-s["positions"][a]["basis"])>1e-6:raise ValueError("position mismatch")
 def trade(s,a,q,p,session,reason):
+    if not math.isfinite(q) or not math.isfinite(p) or p<=0:raise ValueError("invalid quote or quantity")
     if not q:return
     fill=p*(1+COST if q>0 else 1-COST);v=abs(q)*fill;fee=v*FEE;realized=0.
     if q>0:
@@ -103,7 +104,7 @@ def advance(s,d,now):
             n=8000*CAP/5
             s["benchmark"]={"cash":8000-5*n*(1+COST)*(1+FEE),"qty":{a:n/op[a] for a in ASSETS}}
         status="evaluated"
-    eq=equity(prices);s["peak"]=max(s["peak"],eq);s["halted"]|=eq<=.9*s["peak"]
+    eq=equity(prices);net_eq=s["cash"]+sum(x["qty"]*prices[a]*(1-COST)*(1-FEE) for a,x in s["positions"].items());s["peak"]=max(s["peak"],eq);s["halted"]|=eq<=.9*s["peak"]
     # New plan uses only data available at issue time, including today's completed bar.
     tr=np.maximum(h-l,np.maximum(abs(h-np.vstack([c[0],c[:-1]])),abs(l-np.vstack([c[0],c[:-1]]))))
     dist=dict(zip(ASSETS,map(float,4*tr[-14:].mean(axis=0))))
@@ -112,7 +113,7 @@ def advance(s,d,now):
     s["pending"]=dict(target=target,issued=now.isoformat(),weekly=date.to_period("W")!=nxt.to_period("W"),distance=dist,related=related)
     if now>=cal.session_open(nxt).to_pydatetime():raise ValueError("cannot issue prospective plan after next open")
     bench=s["benchmark"];bv=8000. if bench is None else bench["cash"]+sum(q*prices[a]*(1-COST)*(1-FEE) for a,q in bench["qty"].items())
-    e=dict(session=session,issued=now.isoformat(),status=status,equity=eq,benchmark=bv,drawdown=eq/s["peak"]-1,exposure=sum(x["qty"]*prices[a] for a,x in s["positions"].items())/eq,actions=[{"asset":a,"action":([x["side"] for x in s["orders"][start:] if x["asset"]==a] or ["HOLD"])} for a in ASSETS],decision="NO TRADE",authorized=False,previous=s["journal"][-1]["hash"] if s["journal"] else "",state_hash=digest({k:v for k,v in s.items() if k!="journal"}))
+    e=dict(session=session,issued=now.isoformat(),status=status,equity=eq,net_equity=net_eq,benchmark=bv,net_excess=net_eq-bv,drawdown=eq/s["peak"]-1,exposure=sum(x["qty"]*prices[a] for a,x in s["positions"].items())/eq,actions=[{"asset":a,"action":([x["side"] for x in s["orders"][start:] if x["asset"]==a] or ["HOLD"])} for a in ASSETS],decision="NO TRADE",authorized=False,previous=s["journal"][-1]["hash"] if s["journal"] else "",state_hash=digest({k:v for k,v in s.items() if k!="journal"}))
     e["hash"]=digest(e);s["journal"].append(e);verify(s);return s
 def main():
     p=Path("prospective_state.json");s=json.loads(p.read_text()) if p.exists() else initial()
