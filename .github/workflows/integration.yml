@@ -1,0 +1,26 @@
+name: System Integration V0.8.8
+on:
+  push:
+    branches: [integration-v088]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/integration-v088'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt exchange-calendars==4.11.3
+      - run: python -m unittest -v test_integration test_end_to_end
+      - run: python integration.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: integration-report
+          path: integration_report.json
+          if-no-files-found: error
