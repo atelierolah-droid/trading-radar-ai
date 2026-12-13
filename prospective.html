@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trading Radar | Prospective Lab</title><style>body{font:16px system-ui;background:#101722;color:#e5eaf2;max-width:1000px;margin:40px auto;padding:20px}section{border:1px solid #354154;border-radius:12px;padding:20px;margin:15px 0}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;border-bottom:1px solid #354154}small{color:#aab8ca}</style><h1>Prospective Trading Lab</h1><p>Experimental paper portfolio · No real trading authorization</p><section id="status">Loading validated report…</section><section><table><thead><tr><th>Book</th><th>Equity</th><th>Return</th><th>Drawdown</th><th>Positions</th></tr></thead><tbody id="books"></tbody></table></section><section id="reference"></section><script>
+const money=n=>new Intl.NumberFormat('en-IE',{style:'currency',currency:'EUR'}).format(n);
+fetch('prospective_report.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Report unavailable');return r.json()}).then(d=>{
+if(d.authorized!==false)throw Error('Invalid authorization');
+document.getElementById('status').textContent='Observations: '+d.observations+' | Pending: '+d.orders.pending+' | Filled: '+d.orders.filled+' | Expired: '+d.orders.expired;
+for(const [name,b] of Object.entries(d.books)){const tr=document.createElement('tr');for(const v of [name,money(b.equity_eur),b.return_pct.toFixed(2)+'%',b.drawdown_pct.toFixed(2)+'%',b.positions]){const td=document.createElement('td');td.textContent=v;tr.append(td)}document.getElementById('books').append(tr)}
+document.getElementById('reference').textContent=d.reference?'Net Core reference: '+money(d.reference.equity)+' | '+d.reference.time:'Net reference: awaiting eligible observation';
+}).catch(e=>document.getElementById('status').textContent=e.message);
+</script></html>
