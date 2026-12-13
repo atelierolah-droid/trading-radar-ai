@@ -1,17 +1,17 @@
-name: Live Data V0.8.5.1 Validation
+name: Live Data V0.8.5.2 Validation
 on:
   push:
-    branches: [live-data-v0851]
+    branches: [live-data-v0852]
     paths-ignore: ['provider_report.json','provider_health_history.json','provider_extension_report.json']
   workflow_dispatch:
 permissions:
   contents: write
 concurrency:
-  group: live-data-v0851
+  group: live-data-v0852
   cancel-in-progress: false
 jobs:
   validate:
-    if: github.ref == 'refs/heads/live-data-v0851'
+    if: github.ref == 'refs/heads/live-data-v0852'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -19,24 +19,21 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install requests 'exchange-calendars==4.11.3' numpy pandas
-      - run: python -m unittest -v test_live_extension test_live_data test_signal_engine test_portfolio test_execution test_data_quality test_global_risk
+      - run: python -m unittest -v test_live_reliability test_live_extension test_live_data test_signal_engine test_portfolio test_execution test_data_quality test_global_risk
       - run: node --check providers.js
-      - run: python live_data.py
-      - run: python live_extension.py
+      - run: python live_reliability.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: live-data-validation
           path: |
-            provider_extension_report.json
-            provider_report.json
-            provider_health_history.json
+            reliability_report.json
+            reliability_history.json
       - if: always()
         run: |
-          if [ ! -f provider_report.json ]; then exit 0; fi
+          if [ ! -f reliability_report.json ]; then exit 0; fi
           git config user.name live-data-validation
           git config user.email live-data-validation@users.noreply.github.com
-          git add provider_report.json provider_health_history.json
-          if [ -f provider_extension_report.json ]; then git add provider_extension_report.json; fi
-          git diff --cached --quiet || git commit -m "Persist provider diagnostics"
-          git push origin HEAD:live-data-v0851
+          git add reliability_report.json reliability_history.json
+          git diff --cached --quiet || git commit -m "Persist reliability diagnostics"
+          git push origin HEAD:live-data-v0852
