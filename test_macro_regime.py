@@ -14,6 +14,7 @@ class MacroRegression(unittest.TestCase):
     @patch("time.sleep")
     @patch("macro_regime.requests.get")
     def test_retry(self,get,sleep):
-        get.side_effect=[Mock(ok=False,status_code=429),Mock(ok=True)]
-        fred_get({"series_id":"INDPRO","output_type":4,"realtime_start":"2025-01-01"})
+        get.side_effect=[Mock(ok=False,status_code=429,headers={"Retry-After":"75"}),Mock(ok=True)]
+        fred_get({"series_id":"INDPRO","output_type":4,"realtime_start":"2025-01-01","realtime_end":"9999-12-31"})
         self.assertEqual(get.call_count,2)
+        self.assertIn(unittest.mock.call(75.0),sleep.call_args_list)
