@@ -1,0 +1,113 @@
+{
+  "version": "0.8.5.2",
+  "run_id": "49150582186:1",
+  "source_sha": "05fc5cbc863cc14dbfb98494d4bf0551da9365ed",
+  "time": "2026-12-13T19:02:42.788522+00:00",
+  "providers": {
+    "kraken": {
+      "status": "ok",
+      "received": "2026-12-13T19:02:33.160602+00:00",
+      "latency_ms": 47,
+      "quote_time": null,
+      "bid": 47963.2,
+      "ask": 47963.3,
+      "mid": 47963.25,
+      "spread_bps": 0.020849296076854835,
+      "trade_time": null,
+      "reference_age_seconds": null,
+      "quote_age_seconds": null
+    },
+    "coinbase": {
+      "status": "ok",
+      "received": "2026-12-13T19:02:34.330751+00:00",
+      "latency_ms": 69,
+      "quote_time": null,
+      "bid": 47965.18,
+      "ask": 47965.19,
+      "mid": 47965.185,
+      "spread_bps": 0.0020848454982582195,
+      "trade_time": "2026-12-13T19:02:33.228402397Z",
+      "reference_age_seconds": null,
+      "quote_age_seconds": null
+    },
+    "gold": {
+      "status": "ok",
+      "received": "2026-12-13T19:02:35.738346+00:00",
+      "latency_ms": 307,
+      "quote_time": null,
+      "reference_price": 3731.419922,
+      "reference_time": "2026-12-13T19:02:29Z",
+      "reference_age_seconds": 6.738346,
+      "quote_age_seconds": null
+    },
+    "fx": {
+      "status": "ok",
+      "received": "2026-12-13T19:02:36.904744+00:00",
+      "latency_ms": 65,
+      "quote_time": null,
+      "reference_fx": 1.082,
+      "reference_date": "2026-12-11",
+      "reference_age_seconds": null,
+      "quote_age_seconds": null
+    },
+    "gold_secondary": {
+      "status": "unavailable",
+      "error": "SSLError",
+      "latency_ms": 3683
+    }
+  },
+  "comparisons": {
+    "btc": {
+      "status": "research_agreement",
+      "relative_difference": 4.0343387906317266e-05,
+      "receipt_skew_seconds": 1.170149,
+      "executable": false
+    },
+    "gold": {
+      "status": "unavailable"
+    }
+  },
+  "quality": {
+    "BTC-USD": {
+      "decision": "NO TRADE",
+      "reason": "no fresh comparable source",
+      "issues": [],
+      "selected": null,
+      "time": "2026-12-13T19:02:42.788522+00:00",
+      "asset": "BTC-USD"
+    },
+    "GLD": {
+      "decision": "NO TRADE",
+      "reason": "no fresh comparable source",
+      "issues": [],
+      "selected": null,
+      "time": "2026-12-13T19:02:42.788522+00:00",
+      "asset": "GLD"
+    }
+  },
+  "authorized": false,
+  "decision": "NO TRADE",
+  "health": {
+    "kraken": {
+      "samples": 1,
+      "available": 1
+    },
+    "coinbase": {
+      "samples": 1,
+      "available": 1
+    },
+    "gold": {
+      "samples": 1,
+      "available": 1
+    },
+    "fx": {
+      "samples": 1,
+      "available": 1
+    },
+    "gold_secondary": {
+      "samples": 1,
+      "available": 0
+    }
+  },
+  "limitations": "Receipt skew is not quote-time skew. Gold secondary is experimental and feed independence unverified. FX reference only. No executable observations, no ledger mutation. Rolling 2880 samples; scheduled cadence best effort."
+}
