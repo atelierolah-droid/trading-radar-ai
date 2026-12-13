@@ -1,0 +1,28 @@
+name: Macro V0.6.4 Validation
+on:
+  push:
+    branches: [macro-v064]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/macro-v064'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - run: python -m py_compile macro_regime.py macro_risk.py
+      - run: python macro_regime.py
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: macro-validation-report
+          path: macro_validation.json
+          if-no-files-found: error
