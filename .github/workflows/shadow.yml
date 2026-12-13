@@ -1,0 +1,37 @@
+name: Shadow V0.9
+on:
+  push:
+    branches: [shadow-v090]
+    paths: ['shadow.py','test_shadow.py','.github/workflows/shadow.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: shadow-v090
+  cancel-in-progress: false
+jobs:
+  shadow:
+    if: github.ref == 'refs/heads/shadow-v090'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: shadow-v090
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt exchange-calendars==4.11.3
+      - run: python -m unittest -v test_shadow test_stabilization test_system_audit test_integration test_end_to_end
+      - run: python shadow.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shadow-report
+          path: |
+            shadow_state.json
+            shadow_report.json
+      - run: |
+          git config user.name "shadow-research"
+          git config user.email "shadow-research@users.noreply.github.com"
+          git add shadow_state.json shadow_report.json
+          git diff --cached --quiet || git commit -m "Persist prospective shadow observation"
+          git push origin HEAD:shadow-v090
