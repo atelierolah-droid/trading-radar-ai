@@ -1,0 +1,26 @@
+name: End-to-End V0.8.6
+on:
+  push:
+    branches: [e2e-v086]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/e2e-v086'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install requests 'exchange-calendars==4.11.3' numpy pandas
+      - run: python -m unittest -v test_end_to_end test_live_reliability test_live_extension test_live_data test_signal_engine test_portfolio test_execution test_data_quality test_global_risk
+      - run: node --check e2e.js
+      - run: python end_to_end.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-validation-report
+          path: e2e_report.json
+          if-no-files-found: error
