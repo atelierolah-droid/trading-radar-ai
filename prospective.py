@@ -101,11 +101,11 @@ def mark(s, book, bar_time, marks, distances):
         p=marks[a]
         timeout=book=="Tactical" and (t-timestamp(entry["bar_time"])).total_seconds()>=72*3600
         target=book=="Tactical" and p>=v["entry"]+2*entry["distance"]
-        if target and not (b["halted"] or daily or timeout): p=v["entry"]+2*entry["distance"]
-        if b["halted"] or daily or p<=v["stop"] or timeout or target:
+        if target and not (s.get("global_mark",{}).get("halted") or b["halted"] or daily or timeout): p=v["entry"]+2*entry["distance"]
+        if s.get("global_mark",{}).get("halted") or b["halted"] or daily or p<=v["stop"] or timeout or target:
             proceeds=v["qty"]*p*(1-COST)*(1-FEE)
             b["cash"]+=proceeds
-            exits.append(dict(asset=a,price=p,pnl=proceeds-v["cost"],reason="risk" if b["halted"] or daily else "timeout" if timeout else "target" if target else "stop"))
+            exits.append(dict(asset=a,price=p,pnl=proceeds-v["cost"],reason="global_risk" if s.get("global_mark",{}).get("halted") else "risk" if b["halted"] or daily else "timeout" if timeout else "target" if target else "stop"))
             del b["positions"][a]
         elif a in distances and math.isfinite(distances[a]) and distances[a]>0:
             v["stop"]=max(v["stop"],p-distances[a])
