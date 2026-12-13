@@ -1,0 +1,48 @@
+import json
+from pathlib import Path
+from datetime import datetime, timezone
+import pandas as pd
+import exchange_calendars as xc
+import tactical
+from adaptive_multi import load, ASSETS
+from prospective_cycle import load_state,save_state,cycle,net_reference
+from prospective_market import execute
+from prospective_dashboard import report
+from prospective import record
+
+def main():
+    s=load_state()
+    fx=tactical.bars("EURUSD=X")
+    frames={}
+    errors={}
+    for a in tactical.ASSETS:
+        try: frames[a]=tactical.prepare(tactical.bars(a),fx)
+        except Exception as e: errors[a]=type(e).__name__
+    daily=load()
+    cal=xc.get_calendar("XNYS")
+    now=pd.Timestamp.now(tz="UTC")
+    sessions=cal.sessions_in_range(pd.Timestamp(daily.index[0]).date(),now.date())
+    completed=[x for x in sessions if cal.session_close(x)<now]
+    if not completed: raise ValueError("no completed session")
+    last=completed[-1]
+    daily=daily.loc[pd.DatetimeIndex(daily.index).date<=last.date()]
+    # Tactical remains disabled unless fresh walk-forward selection is available.
+    tr={"status":"unavailable","selected":"NO TRADE"}
+    if len(frames)==len(tactical.ASSETS):
+        tr=tactical.run()
+    issued=datetime.now(timezone.utc).isoformat()
+    execute(s,frames,issued)
+    cycle(s,issued,daily,cal.session_close(last).isoformat(),tr,frames)
+    if set(ASSETS).issubset(frames):
+        common=frames[ASSETS[0]].index
+        for a in ASSETS: common=common.intersection(frames[a].index)
+        common=common[common+pd.Timedelta(minutes=30)<=pd.Timestamp(issued)]
+        if len(common):
+            t=common[-1]
+            if pd.Timestamp(issued)-t<=pd.Timedelta(minutes=60):
+                prices={a:float(frames[a].loc[t,"Open"]/frames[a].loc[t,"fx"]) for a in ASSETS}
+                net_reference(s,t.isoformat(),prices)
+    record(s,dict(event="provider_diagnostic",time=issued,errors=errors,tactical_status=tr.get("status")))
+    save_state(s)
+    Path("prospective_report.json").write_text(json.dumps(report(s),allow_nan=False,indent=2))
+if __name__=="__main__": main()
