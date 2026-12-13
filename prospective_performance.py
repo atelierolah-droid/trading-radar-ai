@@ -5,6 +5,14 @@ def performance(s, synced):
     verify(s)
     fills=[o for o in s["orders"] if o["status"]=="filled"]
     entry_cost=sum(o["qty"]*o["price"]*((1+FEE)*(1+COST)-1) for o in fills)
+    from prospective import timestamp
+    exit_cost=0.
+    for e in s["journal"]:
+        exits=e.get("exits",[]) if e["event"]=="mark" else [e] if e["event"]=="paper_exit" else []
+        for x in exits:
+            t=e.get("time",e.get("bar_time"))
+            o=max((o for o in fills if o["book"]==e["book"] and o["asset"]==x["asset"] and timestamp(o["bar_time"])<timestamp(t)),key=lambda o:timestamp(o["bar_time"]))
+            exit_cost+=o["qty"]*x["price"]*(1-(1-FEE)*(1-COST))
     realized=sum(x["pnl"] for e in s["journal"] for x in e.get("exits",[]))
     realized+=sum(e["pnl_eur"] for e in s["journal"] if e["event"]=="paper_exit")
     history=[{"time":e["time"],"equity_eur":e["equity"]} for e in s["journal"] if e["event"]=="global_mark"]
@@ -13,7 +21,7 @@ def performance(s, synced):
     comparable=bool(ref and core.get("last_mark") and ref.get("time")==core["last_mark"])
     return {"status":synced["status"],"net_return_pct":100*(synced["equity_eur"]/10000-1) if synced["status"]=="ok" else None,
             "drawdown_pct":synced.get("drawdown_pct"),"entry_cost_eur":entry_cost,
-            "realized_pnl_eur":realized,"fills":len(fills),"history":history,
+            "exit_cost_eur":exit_cost,"total_cost_eur":entry_cost+exit_cost,"realized_pnl_eur":realized,"fills":len(fills),"history":history,
             "reference_history":[{"time":e["time"],"equity_eur":e["equity"]} for e in s["journal"] if e["event"]=="reference_mark"],
             "reference_return_pct":100*(ref["equity"]/8000-1) if ref else None,
             "core_excess_return_pct":100*(core["last_equity"]-ref["equity"])/8000 if comparable else None,
