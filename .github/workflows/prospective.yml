@@ -2,18 +2,37 @@ name: Prospective V0.9.1
 on:
   push:
     branches: [shadow-v091]
-    paths: ['prospective.py','prospective_signals.py','prospective_cycle.py','test_prospective_cycle.py','test_prospective.py','.github/workflows/prospective.yml']
+    paths: ['prospective*.py','test_prospective*.py','.github/workflows/prospective.yml','prospective_heartbeat.txt']
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
+concurrency:
+  group: prospective-shadow-v091
+  cancel-in-progress: false
 jobs:
   validation:
     if: github.ref == 'refs/heads/shadow-v091'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: shadow-v091
       - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
       - run: pip install -r requirements.txt exchange-calendars==4.11.3
       - run: python -m unittest -v test_prospective test_shadow test_prospective_cycle
+      - run: python -m py_compile prospective_run.py prospective_market.py prospective_dashboard.py
+      - run: python prospective_run.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prospective-report
+          path: |
+            prospective_state.json
+            prospective_report.json
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add prospective_state.json prospective_report.json
+          git diff --cached --quiet || git commit -m "Persist experimental prospective observation"
+          git push origin HEAD:shadow-v091
