@@ -1,0 +1,69 @@
+{
+  "version": "0.9",
+  "authorized": false,
+  "decision": "NO TRADE",
+  "sessions": 1,
+  "journal": [
+    {
+      "session": "2026-12-11",
+      "issued_utc": "2026-12-13T22:39:36.696853+00:00",
+      "prices": {
+        "GLD": 312.8793035553986,
+        "SLV": 36.0996913402566,
+        "SPY": 647.5267220186404,
+        "QQQ": 588.1073175408524,
+        "USO": 118.31554127308956
+      },
+      "signals": {
+        "GLD": {
+          "candidate": "OBSERVE",
+          "notional_ceiling_eur": 364.7521076213988,
+          "stop_distance_eur": 33.05992850662479,
+          "authorized": false
+        },
+        "SLV": {
+          "candidate": "OBSERVE",
+          "notional_ceiling_eur": 197.47809606056387,
+          "stop_distance_eur": 7.167742086794102,
+          "authorized": false
+        },
+        "SPY": {
+          "candidate": "OBSERVE",
+          "notional_ceiling_eur": 400.0,
+          "stop_distance_eur": 53.72662787288976,
+          "authorized": false
+        },
+        "QQQ": {
+          "candidate": "OBSERVE",
+          "notional_ceiling_eur": 319.42156503694633,
+          "stop_distance_eur": 71.29410958801645,
+          "authorized": false
+        },
+        "USO": {
+          "candidate": "OBSERVE",
+          "notional_ceiling_eur": 293.144588861082,
+          "stop_distance_eur": 15.671063300066814,
+          "authorized": false
+        }
+      },
+      "previous_outcome": null,
+      "core_equity": 8000.0,
+      "tactical_equity": 2000.0,
+      "passive_reference": 8000.0,
+      "decision": "NO TRADE",
+      "authorized": false,
+      "previous": "",
+      "state_hash": "ab3666ffc63b30c132e2150bd4bcd107ea031982dc30a36c9c16ac0d201c3eb2",
+      "hash": "5aa49a3221a760b2b16babb749fac37c7df8f870ee77ebe7b597f60842929777"
+    }
+  ],
+  "core_cash": 8000.0,
+  "tactical_cash": 2000.0,
+  "limitations": [
+    "Daily reference data, not executable quotes",
+    "No simulated fills until prospective fill model validated",
+    "Tactical remains cash",
+    "Passive reference excludes costs",
+    "No historical backfill"
+  ]
+}
