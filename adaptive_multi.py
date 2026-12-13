@@ -3,7 +3,13 @@ import os
 import numpy as np
 import pandas as pd
 from backtest import bars
-from portfolio import save
+import json
+from pathlib import Path
+
+def save(path, result):
+    p=Path(path); tmp=p.with_suffix('.tmp')
+    tmp.write_text(json.dumps(result,indent=2,allow_nan=False))
+    tmp.replace(p)
 ASSETS=("GLD","SLV","SPY","QQQ","USO")
 GROUP={"GLD":"metal","SLV":"metal","SPY":"equity","QQQ":"equity","USO":"oil"}
 FEE=.001
@@ -65,8 +71,10 @@ def simulate(d,feat,a,b,policy,cap=.3,risk=.005,cost=COST):
                 eq=cash+qty@o[i];v=qty*o[i];g,k=limits(j)
                 # Conservative allowance for transaction costs reducing equity.
                 room=min(cap*eq-v.sum(),.2*eq-v[g].sum(),.2*eq-v[k].sum(),.1*eq)
-                notional=min(room/(1+cost+FEE),cash/(1+cost)/(1+FEE),eq*risk/(distance/p+2*(cost+FEE)+cost*FEE))
+                notional=min(room/(1+cap*(cost+FEE+cost*FEE)),cash/(1+cost)/(1+FEE),eq*risk/(distance/p+2*(cost+FEE)+cost*FEE))
                 if notional<25:continue
+                after=eq-notional*(cost+FEE+cost*FEE)
+                if v.sum()+notional>cap*after or v[g].sum()+notional>.2*after or v[k].sum()+notional>.2*after or notional>.1*after:continue
                 qty[j]=notional/p;cash-=notional*(1+cost)*(1+FEE);fees+=notional*(1+cost)*FEE;friction+=notional*cost;orders+=1
                 stop[j]=p-distance;highest[j]=p
         for j in range(len(ASSETS)):
