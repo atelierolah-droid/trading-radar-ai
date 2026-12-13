@@ -43,11 +43,16 @@ def simulate(f,a,b,period,policy,cap=.3,risk=.005,cost=COST):
             if q[j] and (halt or daily or o[i,j]<=stop[j]):
                 trade(j,-q[j],o[i,j]);ready[j]=i+6;exited.add(j)
         # Mandatory reductions, even outside scheduled rebalances.
-        for mask,limit in masks:
-            eq,v,_=ratios(o[i]);excess=v[mask].sum()-limit*eq
-            if excess>1e-8:
-                factor=min(1.,excess/(v[mask].sum()*(1-limit*(cost+FEE))))
-                for j in np.flatnonzero(mask & (q>0)):trade(j,-q[j]*factor,o[i,j])
+        for _ in range(32):
+            if not breach(o[i]):break
+            for mask,limit in masks:
+                eq,v,_=ratios(o[i]);excess=v[mask].sum()-limit*eq
+                if excess>1e-8:
+                    factor=min(1.,(excess+1e-7)/(v[mask].sum()*(1-limit*(cost+FEE))))
+                    for j in np.flatnonzero(mask & (q>0)):trade(j,-q[j]*factor,o[i,j])
+        if breach(o[i]):
+            for j in np.flatnonzero(q>0):trade(j,-q[j],o[i,j])
+            halt=True
         if breach(o[i]):audit["post_trade_violations"]+=1
         if not halt and not daily and policy!="cash" and (i==a or calendar[period][i]):
             ranked=sorted(range(5),key=lambda j:(-np.nan_to_num(strength[i,j],nan=-1e9),j))
@@ -62,7 +67,7 @@ def simulate(f,a,b,period,policy,cap=.3,risk=.005,cost=COST):
                 if not 0<distance<p:continue
                 eq,v,_=ratios(o[i])
                 entrycost=cost+FEE+cost*FEE
-                room=min((lim*eq-v[m].sum())/(1+lim*entrycost) for m,lim in masks if m[j])
+                room=min((lim*eq-v[m].sum())/(float(m[j])+lim*entrycost) for m,lim in masks)
                 # Allocate less in defensive regimes, never increase the risk ceiling.
                 target=cap/(5 if policy=="reference" else 3)*eq
                 if policy=="adaptive" and defensive[i]:target*=.5
