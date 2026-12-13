@@ -32,6 +32,6 @@ class Execution(unittest.TestCase):
             p=Path(d)/"ledger.json";s=initial();save(p,s)
             with self.assertRaises(ValueError): transact(p,self.o,self.q,authorized=True)
             s.update(mode="paper_manual",suspended=False);save(p,s)
-            with self.assertRaisesRegex(ValueError,"quality gate"): transact(p,self.o,self.q,authorized=True)
+            with self.assertRaisesRegex(ValueError,"data quality"): transact(p,self.o,self.q,authorized=True)
             s=apply(s,model(self.o,self.q,self.now),authorized=True);save(p,s)
             with self.assertRaisesRegex(ValueError,"duplicate"): transact(p,self.o,self.q,authorized=True)
