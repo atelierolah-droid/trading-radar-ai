@@ -15,7 +15,10 @@ class Risk(unittest.TestCase):
         f=dict(side="BUY",asset="GLD",account="Core",qty="1",price="100",fx_eur_per_quote="1",fee_eur="1")
         preflight(self.s,f,self.r)
         with self.assertRaises(ValueError): preflight(self.s,dict(f,qty="30"),self.r)
-        with self.assertRaises(ValueError): preflight(self.s,dict(f,qty="19"),self.r)
+        preflight(self.s,dict(f,qty="19"),self.r)
+        with self.assertRaisesRegex(ValueError,"position risk budget"): preflight(self.s,dict(f,qty="19.5"),self.r)
+        with self.assertRaisesRegex(ValueError,"group concentration"): preflight(self.s,dict(f,qty="20"),self.r)
+        with self.assertRaisesRegex(ValueError,"position risk budget"): preflight(self.s,dict(f,account="Tactical",qty="5"),self.r)
     def test_exposure(self):
         self.s["accounts"]["Core"]="7900"
         self.s["positions"]["Core:GLD"]={"qty":"1","basis":"100"}
