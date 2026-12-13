@@ -13,6 +13,20 @@
         "breaker_latched": true
       },
       "hash": "f121d98eb2c53bb33e89cdac4a2be8ffbcce5bd541315a2c3210d4b8f22b9b7b"
+    },
+    {
+      "previous": "f121d98eb2c53bb33e89cdac4a2be8ffbcce5bd541315a2c3210d4b8f22b9b7b",
+      "event": {
+        "decision": "NO TRADE",
+        "reason": "no fresh comparable source",
+        "issues": [],
+        "selected": null,
+        "time": "2026-12-13T18:29:56.477946+00:00",
+        "asset": "GLD",
+        "ledger_sha256": "cdc46d504073dfae1ef54b19744ccb4f779a69a89f0c274e53a01f6116c5d956",
+        "breaker_latched": true
+      },
+      "hash": "91ff895af760474c84118fc72d55360aded9bdc22d0c47bdc1ea6f2484f7c3e8"
     }
   ],
   "stats": {},
