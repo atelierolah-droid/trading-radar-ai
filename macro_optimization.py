@@ -15,7 +15,7 @@ def build(g,m,regime):
             for policy in ("weighted","adaptive"):
                 ok=score>=threshold
                 if policy=="adaptive":
-                    ok &= np.where(regime.isin(["stress","expansion_or_mixed"]),g.breakout,np.where(regime=="inflation",g.pullback,True))
+                    ok &= np.where(regime.isin(["stress","expansion_or_mixed"]).to_numpy(dtype=bool),g.breakout.fillna(False).to_numpy(dtype=bool),np.where((regime=="inflation").to_numpy(dtype=bool),g.pullback.fillna(False).to_numpy(dtype=bool),True)).astype(bool)
                 signals[f"{name}_{threshold}_{policy}"]=np.where(trend==-1,-1,np.where((trend==1)&known&ok,1,0))
     return signals
 def score(v):return v["return_pct"]+v["drawdown_pct"]+2*v["sharpe"]
@@ -52,4 +52,4 @@ def optimize(g,m,regime,prices,baseline):
             w=choose(subset);cfg=w["config"] if w else cash
             winners[label]={"config":cfg,"test":simulate(cfg,a,b,prices,signals)}
         folds.append({"test_start":str(g.index[a]),"test_end":str(g.index[b-1]),"trials":trials,"selected":winners,"previous_technical":baseline[i]["technical"]["test"],"previous_combined":baseline[i]["combined"]["test"],"buy_hold_full":benchmark(prices,a,b,1),"buy_hold_30pct":benchmark(prices,a,b,.3)})
-    return {"version":"0.6.6","authorized":False,"folds":folds,"returns":{k:float((np.prod([1+f["selected"][k]["test"]["return_pct"]/100 for f in folds])-1)*100) for k in ("technical","macro")},"limitations":"Previously inspected history; no pristine holdout. Fixed weights and thresholds selected only on inner training. All six macro series mandatory. Same risk engine. 30% benchmark is initial allocation, not continuously capped."}
+    return {"version":"0.6.6.1","authorized":False,"folds":folds,"returns":{k:float((np.prod([1+f["selected"][k]["test"]["return_pct"]/100 for f in folds])-1)*100) for k in ("technical","macro")},"limitations":"Previously inspected history; no pristine holdout. Fixed weights and thresholds selected only on inner training. All six macro series mandatory. Same risk engine. 30% benchmark is initial allocation, not continuously capped."}
