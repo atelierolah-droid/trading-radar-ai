@@ -1,0 +1,72 @@
+"""Experimental paper ledger only; no broker or production ledger."""
+from datetime import datetime, timezone
+from shadow import digest
+import math
+
+FEE=.001
+COST=.001
+CAP=.25
+RISK=.005
+
+def initial():
+    return {"version":"0.9.1","authorized":False,"decision":"NO TRADE",
+            "books":{k:{"cash":v,"initial":v,"peak":v,"positions":{},"halted":False}
+                     for k,v in (("Core",8000.),("Tactical",2000.))},
+            "orders":[],"journal":[]}
+
+def verify(s):
+    if s["authorized"] or s["decision"]!="NO TRADE":
+        raise ValueError("authorization invariant")
+    prev=""
+    for e in s["journal"]:
+        if e["previous"]!=prev or digest({k:v for k,v in e.items() if k!="hash"})!=e["hash"]:
+            raise ValueError("journal integrity")
+        prev=e["hash"]
+    if s["journal"] and s["journal"][-1]["state_hash"]!=digest({k:v for k,v in s.items() if k!="journal"}):
+        raise ValueError("state integrity")
+
+def record(s, event):
+    e=dict(event,previous=s["journal"][-1]["hash"] if s["journal"] else "",
+           state_hash=digest({k:v for k,v in s.items() if k!="journal"}))
+    e["hash"]=digest(e)
+    s["journal"].append(e)
+
+def timestamp(t):
+    x=datetime.fromisoformat(t)
+    if x.tzinfo is None: raise ValueError("timezone required")
+    return x.astimezone(timezone.utc)
+
+def queue(s, book, asset, issued, distance, signal):
+    verify(s)
+    timestamp(issued)
+    if signal!="BUY" or not math.isfinite(distance) or distance<=0: return
+    if book not in s["books"]: raise ValueError("unknown book")
+    key=digest([book,asset,issued,signal])
+    if any(o["id"]==key for o in s["orders"]): return
+    s["orders"].append(dict(id=key,book=book,asset=asset,issued=issued,distance=distance,status="pending"))
+    record(s,dict(event="queued",id=key,issued=issued))
+
+def fill(s, order_id, bar_time, price, marks):
+    verify(s)
+    o=next(x for x in s["orders"] if x["id"]==order_id)
+    if o["status"]!="pending": return False
+    if timestamp(bar_time)<=timestamp(o["issued"]): return False
+    if not math.isfinite(price) or price<=0: raise ValueError("invalid price")
+    b=s["books"][o["book"]]
+    if b["halted"] or o["asset"] in b["positions"]: return False
+    # Treat all assets as correlated until a validated correlation model is connected.
+    values=[v["qty"]*marks[a] for a,v in b["positions"].items()]
+    if any(not math.isfinite(v) or v<=0 for v in values): raise ValueError("invalid marks")
+    exposure=sum(values); equity=b["cash"]+exposure
+    if equity<=.9*b["peak"]: return False
+    if not 0<o["distance"]<price: return False
+    friction=FEE+COST+FEE*COST
+    n=min((.2*equity-exposure)/(1+.2*friction),.1*equity/(1+.1*friction),
+          b["cash"]/(1+friction),min(b["initial"],equity)*RISK/(o["distance"]/price+2*friction))
+    if n<25: return False
+    qty=n/price
+    b["cash"]-=n*(1+friction)
+    b["positions"][o["asset"]]=dict(qty=qty,entry=price,stop=price-o["distance"],cost=n*(1+friction))
+    o.update(status="filled",bar_time=bar_time,price=price,qty=qty)
+    record(s,dict(event="paper_fill",id=order_id,bar_time=bar_time))
+    return True
