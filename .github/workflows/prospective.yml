@@ -21,7 +21,7 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install -r requirements.txt exchange-calendars==4.11.3
-      - run: python -m unittest -v test_prospective test_shadow test_prospective_cycle
+      - run: python -m unittest -v test_prospective test_shadow test_prospective_cycle test_prospective_audit
       - run: python -m py_compile prospective_run.py prospective_market.py prospective_dashboard.py
       - run: python prospective_run.py
       - uses: actions/upload-artifact@v4
