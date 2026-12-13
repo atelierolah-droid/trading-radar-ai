@@ -8,18 +8,52 @@ from backtest import bars
 
 # Predeclared mandatory series; no retrospective coverage-based selection.
 SERIES=["DFII10","DFF","CPIAUCSL","VIXCLS","UNRATE","INDPRO"]
+_last_request=0.0
 def fred_get(params):
+    global _last_request
+    import time
+    from email.utils import parsedate_to_datetime
+    cache=Path(".fred_cache")
+    cache.mkdir(exist_ok=True)
+    identity={k:v for k,v in params.items() if k!="api_key"}
+    path=cache/(hashlib.sha256(json.dumps(identity,sort_keys=True).encode()).hexdigest()+".json")
+    from datetime import date
+    historical=params["realtime_end"]<date.today().isoformat()
+    if historical and path.exists():
+        try:
+            d=json.loads(path.read_text())
+            if d["identity"]==identity:
+                r=requests.Response();r.status_code=200;r._content=json.dumps(d["data"]).encode();return r
+        except (ValueError,KeyError,OSError): pass
+
     import time
     for attempt in range(5):
+        time.sleep(max(0,1.1-(time.monotonic()-_last_request)))
+        _last_request=time.monotonic()
+        delay=2**attempt
         try:
             response=requests.get("https://api.stlouisfed.org/fred/series/observations",params=params,timeout=45)
         except requests.RequestException:
             if attempt==4: raise RuntimeError("FRED transport failure") from None
         else:
-            if response.ok: return response
+            if response.ok:
+                if historical:
+                    d=response.json()
+                    if "observations" in d and "count" in d:
+                        tmp=path.with_suffix(".tmp");tmp.write_text(json.dumps({"identity":identity,"data":d}));tmp.replace(path)
+                return response
+            if response.status_code==429:
+                delay=max(60,delay)
+                raw=response.headers.get("Retry-After")
+                if raw:
+                    try: delay=max(delay,float(raw))
+                    except ValueError:
+                        try: delay=max(delay,parsedate_to_datetime(raw).timestamp()-time.time())
+                        except (ValueError,TypeError): pass
+                if delay>600: raise RuntimeError("FRED retry window exceeds budget")
             if response.status_code not in (429,500,502,503,504) or attempt==4:
                 raise RuntimeError(f"FRED {params['series_id']} mode {params['output_type']} window {params['realtime_start']}: HTTP {response.status_code}")
-        time.sleep(2**attempt)
+        time.sleep(delay)
     raise RuntimeError("FRED retry exhausted")
 
 def initial_releases(s,diag):
@@ -193,6 +227,6 @@ if __name__=="__main__":
     except Exception as e:
         print("Macro validation failed:",type(e).__name__)
         result={"status":"unavailable","error":type(e).__name__}
-    result.update(version="0.6.5.1",run_id=os.getenv("GITHUB_RUN_ID"),source_sha=os.getenv("GITHUB_SHA"),economic_radar=economic_snapshot())
+    result.update(version="0.6.5.2",run_id=os.getenv("GITHUB_RUN_ID"),source_sha=os.getenv("GITHUB_SHA"),economic_radar=economic_snapshot())
     Path("macro_validation.json").write_text(json.dumps(result,indent=2,allow_nan=False))
     if result["status"]!="ok": raise SystemExit(1)
