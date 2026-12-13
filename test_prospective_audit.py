@@ -18,3 +18,21 @@ class AuditTests(unittest.TestCase):
         s["books"]["Core"]["cash"]+=1
         record(s,dict(event="test"))
         with self.assertRaises(ValueError): audit(s)
+
+    def test_global_cash_and_halt(self):
+        from prospective_audit import synchronized_risk
+        s=initial()
+        now="2026-12-14T15:00:00+00:00"
+        self.assertEqual(synchronized_risk(s,{},now)["equity_eur"],10000)
+        s["global_mark"]["peak"]=12000
+        record(s,dict(event="test_peak"))
+        self.assertTrue(synchronized_risk(s,{},now)["halted"])
+        queue(s,"Core","GLD",now,5,"BUY")
+        self.assertFalse(fill(s,s["orders"][0]["id"],"2026-12-14T15:15:00+00:00",100,{}))
+
+    def test_global_missing_marks(self):
+        from prospective_audit import synchronized_risk
+        s=initial()
+        queue(s,"Core","GLD","2026-12-14T12:00:00+00:00",5,"BUY")
+        fill(s,s["orders"][0]["id"],"2026-12-14T14:30:00+00:00",100,{})
+        self.assertEqual(synchronized_risk(s,{},"2026-12-14T15:00:00+00:00")["status"],"unavailable")
