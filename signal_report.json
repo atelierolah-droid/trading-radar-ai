@@ -1,0 +1,68 @@
+{
+  "version": "0.8.4",
+  "mode": "shadow",
+  "approved_sources": {},
+  "decisions": [
+    {
+      "asset": "GLD",
+      "horizon": "daily",
+      "account": "Core",
+      "time": "2026-12-13T18:37:22.715183+00:00",
+      "score": 0,
+      "weights": {},
+      "rejected": [],
+      "regimes": [],
+      "candidate": "HOLD",
+      "decision": "NO TRADE",
+      "reason": "insufficient validated evidence",
+      "mode": "shadow",
+      "authorized": false
+    },
+    {
+      "asset": "GLD",
+      "horizon": "15m",
+      "account": "Tactical",
+      "time": "2026-12-13T18:37:22.715183+00:00",
+      "score": 0,
+      "weights": {},
+      "rejected": [],
+      "regimes": [],
+      "candidate": "HOLD",
+      "decision": "NO TRADE",
+      "reason": "insufficient validated evidence",
+      "mode": "shadow",
+      "authorized": false
+    },
+    {
+      "asset": "SPY",
+      "horizon": "15m",
+      "account": "Tactical",
+      "time": "2026-12-13T18:37:22.715183+00:00",
+      "score": 0,
+      "weights": {},
+      "rejected": [],
+      "regimes": [],
+      "candidate": "HOLD",
+      "decision": "NO TRADE",
+      "reason": "insufficient validated evidence",
+      "mode": "shadow",
+      "authorized": false
+    },
+    {
+      "asset": "BTC-USD",
+      "horizon": "15m",
+      "account": "Tactical",
+      "time": "2026-12-13T18:37:22.715183+00:00",
+      "score": 0,
+      "weights": {},
+      "rejected": [],
+      "regimes": [],
+      "candidate": "HOLD",
+      "decision": "NO TRADE",
+      "reason": "insufficient validated evidence",
+      "mode": "shadow",
+      "authorized": false
+    }
+  ],
+  "data_status": "no validated producer connected"
+}

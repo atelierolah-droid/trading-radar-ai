@@ -1,0 +1,78 @@
+[
+  {
+    "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+    "decision": {
+      "asset": "GLD",
+      "horizon": "daily",
+      "account": "Core",
+      "time": "2026-12-13T18:37:22.715183+00:00",
+      "score": 0,
+      "weights": {},
+      "rejected": [],
+      "regimes": [],
+      "candidate": "HOLD",
+      "decision": "NO TRADE",
+      "reason": "insufficient validated evidence",
+      "mode": "shadow",
+      "authorized": false
+    },
+    "hash": "9b4ae4ed47a3b2136620750453a22e40b7326f2c1c8d3c1cd26f886b49d60a4d"
+  },
+  {
+    "previous": "9b4ae4ed47a3b2136620750453a22e40b7326f2c1c8d3c1cd26f886b49d60a4d",
+    "decision": {
+      "asset": "GLD",
+      "horizon": "15m",
+      "account": "Tactical",
+      "time": "2026-12-13T18:37:22.715183+00:00",
+      "score": 0,
+      "weights": {},
+      "rejected": [],
+      "regimes": [],
+      "candidate": "HOLD",
+      "decision": "NO TRADE",
+      "reason": "insufficient validated evidence",
+      "mode": "shadow",
+      "authorized": false
+    },
+    "hash": "2aff4147bc57de657c55f3d937c5de0d1dad50350e59086166c107e3231a7aaf"
+  },
+  {
+    "previous": "2aff4147bc57de657c55f3d937c5de0d1dad50350e59086166c107e3231a7aaf",
+    "decision": {
+      "asset": "SPY",
+      "horizon": "15m",
+      "account": "Tactical",
+      "time": "2026-12-13T18:37:22.715183+00:00",
+      "score": 0,
+      "weights": {},
+      "rejected": [],
+      "regimes": [],
+      "candidate": "HOLD",
+      "decision": "NO TRADE",
+      "reason": "insufficient validated evidence",
+      "mode": "shadow",
+      "authorized": false
+    },
+    "hash": "c32b7e913c2681ecb4036dadba22b386a1ab0e76136d1227ca9fbda216ae2aa2"
+  },
+  {
+    "previous": "c32b7e913c2681ecb4036dadba22b386a1ab0e76136d1227ca9fbda216ae2aa2",
+    "decision": {
+      "asset": "BTC-USD",
+      "horizon": "15m",
+      "account": "Tactical",
+      "time": "2026-12-13T18:37:22.715183+00:00",
+      "score": 0,
+      "weights": {},
+      "rejected": [],
+      "regimes": [],
+      "candidate": "HOLD",
+      "decision": "NO TRADE",
+      "reason": "insufficient validated evidence",
+      "mode": "shadow",
+      "authorized": false
+    },
+    "hash": "6076623d4f4330a4737cb97bab4c2e526d16777ced8d84b44f7e5231c9325a01"
+  }
+]
