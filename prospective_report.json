@@ -28,8 +28,8 @@
     "filled": 0,
     "expired": 0
   },
-  "observations": 20,
-  "journal_hash": "a200bfd4d9040235172ad63bdb75153211585aa6c0a5cc4c598562658deeeef9",
+  "observations": 21,
+  "journal_hash": "6b42eb2b30c6e041628683a326aebdcf6d590e4d5b5188d9d70962b4b6987097",
   "limitations": "Experimental paper simulation; no real orders. Equity reflects last completed mark.",
   "accounting_audit": {
     "Core": {
@@ -51,7 +51,7 @@
   },
   "synchronized_risk": {
     "status": "ok",
-    "time": "2026-12-13T23:47:29.831547+00:00",
+    "time": "2026-12-13T23:48:10.079404+00:00",
     "equity_eur": 10000.0,
     "exposure_eur": 0.0,
     "exposure_pct": 0.0,
@@ -123,6 +123,10 @@
       },
       {
         "time": "2026-12-13T23:47:29.831547+00:00",
+        "equity_eur": 10000.0
+      },
+      {
+        "time": "2026-12-13T23:48:10.079404+00:00",
         "equity_eur": 10000.0
       }
     ],
@@ -197,5 +201,12 @@
     },
     "benchmark_initialized": false,
     "virtual_fills": 0
+  },
+  "strategy_audit": {
+    "version": "0.9.5",
+    "chronology": "pass",
+    "audited_fills": 0,
+    "status": "awaiting_fills",
+    "scope": "Order chronology only; not proof of signal validity or profitability"
   }
 }

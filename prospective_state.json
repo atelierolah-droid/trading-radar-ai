@@ -750,11 +750,51 @@
       "previous": "5f4ab545ac4c46c2c3d643c3cf0bced972d45d9e2d3c5c7301d5c0d6c452eda6",
       "state_hash": "0318539a0345eab90fe3766271b03f2a69d5bfe560568fc06b220f965732a76d",
       "hash": "a200bfd4d9040235172ad63bdb75153211585aa6c0a5cc4c598562658deeeef9"
+    },
+    {
+      "event": "global_mark",
+      "time": "2026-12-13T23:48:10.079404+00:00",
+      "equity": 10000.0,
+      "previous": "a200bfd4d9040235172ad63bdb75153211585aa6c0a5cc4c598562658deeeef9",
+      "state_hash": "60d4a10d8ef988d08c3162197313b2452df543a15fa11d60cfb13ce22d6bfdb3",
+      "hash": "0c3466c15ca619443dca0b97eaa073709076c6c1d19b94d48dbaa1ff3aa84737"
+    },
+    {
+      "event": "global_gate",
+      "time": "2026-12-13T23:48:10.079404+00:00",
+      "blocked": false,
+      "previous": "0c3466c15ca619443dca0b97eaa073709076c6c1d19b94d48dbaa1ff3aa84737",
+      "state_hash": "60d4a10d8ef988d08c3162197313b2452df543a15fa11d60cfb13ce22d6bfdb3",
+      "hash": "bf91867b36e7dfe26a1ab1f5ff08bc26d91207c5ea6bc8263a7655a6364c21c8"
+    },
+    {
+      "event": "signal_cycle",
+      "time": "2026-12-13T23:48:10.079404+00:00",
+      "previous": "bf91867b36e7dfe26a1ab1f5ff08bc26d91207c5ea6bc8263a7655a6364c21c8",
+      "state_hash": "60d4a10d8ef988d08c3162197313b2452df543a15fa11d60cfb13ce22d6bfdb3",
+      "hash": "18da7fe989dd0a2f884873f70c0673546862160c065a265b66e05f955ae1cf7e"
+    },
+    {
+      "event": "provider_diagnostic",
+      "time": "2026-12-13T23:48:10.079404+00:00",
+      "errors": {},
+      "tactical_status": "ok",
+      "previous": "18da7fe989dd0a2f884873f70c0673546862160c065a265b66e05f955ae1cf7e",
+      "state_hash": "60d4a10d8ef988d08c3162197313b2452df543a15fa11d60cfb13ce22d6bfdb3",
+      "hash": "21def10242511aa007bc5800936acdebfafad168ff645cae802a7e4c19f457cb"
+    },
+    {
+      "event": "global_mark",
+      "time": "2026-12-13T23:48:10.079404+00:00",
+      "equity": 10000.0,
+      "previous": "21def10242511aa007bc5800936acdebfafad168ff645cae802a7e4c19f457cb",
+      "state_hash": "60d4a10d8ef988d08c3162197313b2452df543a15fa11d60cfb13ce22d6bfdb3",
+      "hash": "6b42eb2b30c6e041628683a326aebdcf6d590e4d5b5188d9d70962b4b6987097"
     }
   ],
   "global_mark": {
     "status": "ok",
-    "time": "2026-12-13T23:47:29.831547+00:00",
+    "time": "2026-12-13T23:48:10.079404+00:00",
     "equity_eur": 10000.0,
     "exposure_eur": 0.0,
     "exposure_pct": 0.0,
