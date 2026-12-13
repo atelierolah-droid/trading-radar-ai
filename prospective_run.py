@@ -52,8 +52,8 @@ def main():
         if len(common):
             t=common[-1]
             if pd.Timestamp(issued)-t<=pd.Timedelta(minutes=60):
-                prices={a:float(frames[a].loc[t,"Open"]/frames[a].loc[t,"fx"]) for a in ASSETS}
-                net_reference(s,t.isoformat(),prices)
+                prices={a:float(frames[a].loc[t,"Close"]/frames[a].loc[t,"fx"]) for a in ASSETS}
+                net_reference(s,(t+pd.Timedelta(minutes=15)).isoformat(),prices)
     record(s,dict(event="provider_diagnostic",time=issued,errors=errors,tactical_status=tr.get("status")))
     synced=synchronized_risk(s,frames,issued)
     reconciliation=audit(s)
