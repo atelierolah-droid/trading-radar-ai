@@ -1,0 +1,15 @@
+{
+  "version": "0.8.2",
+  "mode": "paper_disabled",
+  "provider_status": "not configured",
+  "gate": {
+    "decision": "NO TRADE",
+    "reason": "no fresh comparable source",
+    "issues": [],
+    "selected": null,
+    "time": "2026-12-13T18:22:53.806951+00:00",
+    "asset": "GLD",
+    "ledger_sha256": "cdc46d504073dfae1ef54b19744ccb4f779a69a89f0c274e53a01f6116c5d956",
+    "breaker_latched": true
+  }
+}

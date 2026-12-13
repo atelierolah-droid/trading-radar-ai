@@ -1,0 +1,20 @@
+{
+  "events": [
+    {
+      "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+      "event": {
+        "decision": "NO TRADE",
+        "reason": "no fresh comparable source",
+        "issues": [],
+        "selected": null,
+        "time": "2026-12-13T18:22:53.806951+00:00",
+        "asset": "GLD",
+        "ledger_sha256": "cdc46d504073dfae1ef54b19744ccb4f779a69a89f0c274e53a01f6116c5d956",
+        "breaker_latched": true
+      },
+      "hash": "f121d98eb2c53bb33e89cdac4a2be8ffbcce5bd541315a2c3210d4b8f22b9b7b"
+    }
+  ],
+  "stats": {},
+  "breaker": true
+}
