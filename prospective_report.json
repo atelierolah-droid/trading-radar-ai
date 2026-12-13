@@ -28,8 +28,8 @@
     "filled": 0,
     "expired": 0
   },
-  "observations": 18,
-  "journal_hash": "c445ee7fce42350de81b651d8a541352bb44c48a957b77757fadc9010a23a877",
+  "observations": 19,
+  "journal_hash": "32d4fe4178b832489712e2b01837799f88e720c13377764cbc4ae68a62745187",
   "limitations": "Experimental paper simulation; no real orders. Equity reflects last completed mark.",
   "accounting_audit": {
     "Core": {
@@ -51,7 +51,7 @@
   },
   "synchronized_risk": {
     "status": "ok",
-    "time": "2026-12-13T23:42:25.139696+00:00",
+    "time": "2026-12-13T23:43:14.697081+00:00",
     "equity_eur": 10000.0,
     "exposure_eur": 0.0,
     "exposure_pct": 0.0,
@@ -115,6 +115,10 @@
       },
       {
         "time": "2026-12-13T23:42:25.139696+00:00",
+        "equity_eur": 10000.0
+      },
+      {
+        "time": "2026-12-13T23:43:14.697081+00:00",
         "equity_eur": 10000.0
       }
     ],
