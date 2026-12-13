@@ -51,9 +51,10 @@ def fill(s, order_id, bar_time, price, marks):
     o=next(x for x in s["orders"] if x["id"]==order_id)
     if o["status"]!="pending": return False
     if timestamp(bar_time)<=timestamp(o["issued"]): return False
+    if s["books"][o["book"]].get("last_mark") and timestamp(bar_time)<=timestamp(s["books"][o["book"]]["last_mark"]): return False
     if not math.isfinite(price) or price<=0: raise ValueError("invalid price")
     b=s["books"][o["book"]]
-    if b["halted"] or o["asset"] in b["positions"]: return False
+    if b["halted"] or b.get("daily_block") or o["asset"] in b["positions"]: return False
     # Treat all assets as correlated until a validated correlation model is connected.
     values=[v["qty"]*marks[a] for a,v in b["positions"].items()]
     if any(not math.isfinite(v) or v<=0 for v in values): raise ValueError("invalid marks")
