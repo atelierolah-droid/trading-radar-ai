@@ -47,5 +47,54 @@
         "latency_ms": 3683
       }
     }
+  },
+  {
+    "run_id": "49161867638:1",
+    "time": "2026-12-13T20:48:26.474379+00:00",
+    "providers": {
+      "kraken": {
+        "status": "ok",
+        "received": "2026-12-13T20:48:05.059361+00:00",
+        "latency_ms": 111,
+        "quote_time": null,
+        "spread_bps": 0.02085773253473486,
+        "trade_time": null,
+        "reference_age_seconds": null,
+        "quote_age_seconds": null
+      },
+      "coinbase": {
+        "status": "ok",
+        "received": "2026-12-13T20:48:06.209147+00:00",
+        "latency_ms": 49,
+        "quote_time": null,
+        "spread_bps": 0.002085727792716465,
+        "trade_time": "2026-12-13T20:48:04.571890987Z",
+        "reference_age_seconds": null,
+        "quote_age_seconds": null
+      },
+      "gold": {
+        "status": "ok",
+        "received": "2026-12-13T20:48:07.547338+00:00",
+        "latency_ms": 237,
+        "quote_time": null,
+        "reference_time": "2026-12-13T20:47:59Z",
+        "reference_age_seconds": 8.547338,
+        "quote_age_seconds": null
+      },
+      "fx": {
+        "status": "ok",
+        "received": "2026-12-13T20:48:09.072401+00:00",
+        "latency_ms": 424,
+        "quote_time": null,
+        "reference_date": "2026-12-11",
+        "reference_age_seconds": null,
+        "quote_age_seconds": null
+      },
+      "gold_secondary": {
+        "status": "unavailable",
+        "error": "ReadTimeout",
+        "latency_ms": 15201
+      }
+    }
   }
 ]

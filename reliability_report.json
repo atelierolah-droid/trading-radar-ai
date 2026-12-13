@@ -1,49 +1,49 @@
 {
-  "version": "0.8.5.2",
-  "run_id": "49150582186:1",
-  "source_sha": "05fc5cbc863cc14dbfb98494d4bf0551da9365ed",
-  "time": "2026-12-13T19:02:42.788522+00:00",
+  "version": "0.8.5.3",
+  "run_id": "49161867638:1",
+  "source_sha": "66f8772f1e4d0d4355017e4166aaad57b74020b8",
+  "time": "2026-12-13T20:48:26.474379+00:00",
   "providers": {
     "kraken": {
       "status": "ok",
-      "received": "2026-12-13T19:02:33.160602+00:00",
-      "latency_ms": 47,
+      "received": "2026-12-13T20:48:05.059361+00:00",
+      "latency_ms": 111,
       "quote_time": null,
-      "bid": 47963.2,
-      "ask": 47963.3,
-      "mid": 47963.25,
-      "spread_bps": 0.020849296076854835,
+      "bid": 47943.8,
+      "ask": 47943.9,
+      "mid": 47943.850000000006,
+      "spread_bps": 0.02085773253473486,
       "trade_time": null,
       "reference_age_seconds": null,
       "quote_age_seconds": null
     },
     "coinbase": {
       "status": "ok",
-      "received": "2026-12-13T19:02:34.330751+00:00",
-      "latency_ms": 69,
+      "received": "2026-12-13T20:48:06.209147+00:00",
+      "latency_ms": 49,
       "quote_time": null,
-      "bid": 47965.18,
-      "ask": 47965.19,
-      "mid": 47965.185,
-      "spread_bps": 0.0020848454982582195,
-      "trade_time": "2026-12-13T19:02:33.228402397Z",
+      "bid": 47944.89,
+      "ask": 47944.9,
+      "mid": 47944.895000000004,
+      "spread_bps": 0.002085727792716465,
+      "trade_time": "2026-12-13T20:48:04.571890987Z",
       "reference_age_seconds": null,
       "quote_age_seconds": null
     },
     "gold": {
       "status": "ok",
-      "received": "2026-12-13T19:02:35.738346+00:00",
-      "latency_ms": 307,
+      "received": "2026-12-13T20:48:07.547338+00:00",
+      "latency_ms": 237,
       "quote_time": null,
       "reference_price": 3731.419922,
-      "reference_time": "2026-12-13T19:02:29Z",
-      "reference_age_seconds": 6.738346,
+      "reference_time": "2026-12-13T20:47:59Z",
+      "reference_age_seconds": 8.547338,
       "quote_age_seconds": null
     },
     "fx": {
       "status": "ok",
-      "received": "2026-12-13T19:02:36.904744+00:00",
-      "latency_ms": 65,
+      "received": "2026-12-13T20:48:09.072401+00:00",
+      "latency_ms": 424,
       "quote_time": null,
       "reference_fx": 1.082,
       "reference_date": "2026-12-11",
@@ -52,15 +52,15 @@
     },
     "gold_secondary": {
       "status": "unavailable",
-      "error": "SSLError",
-      "latency_ms": 3683
+      "error": "ReadTimeout",
+      "latency_ms": 15201
     }
   },
   "comparisons": {
     "btc": {
       "status": "research_agreement",
-      "relative_difference": 4.0343387906317266e-05,
-      "receipt_skew_seconds": 1.170149,
+      "relative_difference": 2.1796330499078686e-05,
+      "receipt_skew_seconds": 1.149786,
       "executable": false
     },
     "gold": {
@@ -73,7 +73,7 @@
       "reason": "no fresh comparable source",
       "issues": [],
       "selected": null,
-      "time": "2026-12-13T19:02:42.788522+00:00",
+      "time": "2026-12-13T20:48:26.474379+00:00",
       "asset": "BTC-USD"
     },
     "GLD": {
@@ -81,7 +81,7 @@
       "reason": "no fresh comparable source",
       "issues": [],
       "selected": null,
-      "time": "2026-12-13T19:02:42.788522+00:00",
+      "time": "2026-12-13T20:48:26.474379+00:00",
       "asset": "GLD"
     }
   },
@@ -89,23 +89,23 @@
   "decision": "NO TRADE",
   "health": {
     "kraken": {
-      "samples": 1,
-      "available": 1
+      "samples": 2,
+      "available": 2
     },
     "coinbase": {
-      "samples": 1,
-      "available": 1
+      "samples": 2,
+      "available": 2
     },
     "gold": {
-      "samples": 1,
-      "available": 1
+      "samples": 2,
+      "available": 2
     },
     "fx": {
-      "samples": 1,
-      "available": 1
+      "samples": 2,
+      "available": 2
     },
     "gold_secondary": {
-      "samples": 1,
+      "samples": 2,
       "available": 0
     }
   },
