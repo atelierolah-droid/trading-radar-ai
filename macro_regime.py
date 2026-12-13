@@ -8,6 +8,20 @@ from backtest import bars
 
 # Predeclared mandatory series; no retrospective coverage-based selection.
 SERIES=["DFII10","DFF","CPIAUCSL","VIXCLS","UNRATE","INDPRO"]
+def fred_get(params):
+    import time
+    for attempt in range(5):
+        try:
+            response=requests.get("https://api.stlouisfed.org/fred/series/observations",params=params,timeout=45)
+        except requests.RequestException:
+            if attempt==4: raise RuntimeError("FRED transport failure") from None
+        else:
+            if response.ok: return response
+            if response.status_code not in (429,500,502,503,504) or attempt==4:
+                raise RuntimeError(f"FRED {params['series_id']} mode {params['output_type']} window {params['realtime_start']}: HTTP {response.status_code}")
+        time.sleep(2**attempt)
+    raise RuntimeError("FRED retry exhausted")
+
 def initial_releases(s,diag):
     url="https://alfred.stlouisfed.org/graph/alfredgraph.csv"
     # Vintage-date CSV alone is not a release history. Use FRED API output_type=4.
@@ -23,7 +37,7 @@ def initial_releases(s,diag):
         end=min(date(year+2,12,31),date.today()).isoformat()
         offset=0
         while True:
-            response=requests.get("https://api.stlouisfed.org/fred/series/observations",params={"series_id":s,"api_key":key,"file_type":"json","realtime_start":start,"realtime_end":end,"output_type":1,"observation_start":"2015-01-01","limit":100000,"offset":offset},timeout=45)
+            response=fred_get({"series_id":s,"api_key":key,"file_type":"json","realtime_start":start,"realtime_end":end,"output_type":1,"observation_start":"2015-01-01","limit":100000,"offset":offset})
             if not response.ok:
                 try: msg=str(response.json().get("error_message",""))[:300].replace(key,"[redacted]")
                 except Exception: msg="Non-JSON response"
@@ -55,11 +69,12 @@ def initial_releases(s,diag):
     check=[]
     for year in range(2015,date.today().year+1):
         params={"series_id":s,"api_key":key,"file_type":"json","realtime_start":f"{year}-01-01","realtime_end":min(date(year,12,31),date.today()).isoformat(),"output_type":4,"observation_start":"2015-01-01","limit":100000}
-        response=requests.get("https://api.stlouisfed.org/fred/series/observations",params=params,timeout=45)
-        if not response.ok: raise RuntimeError(f"Initial release audit HTTP {response.status_code}")
-        data=response.json()
-        if int(data["count"])!=len(data["observations"]): raise ValueError("Audit pagination incomplete")
-        check.extend(data["observations"])
+        offset=0
+        while True:
+            data=fred_get(dict(params,offset=offset)).json()
+            batch=data["observations"];check.extend(batch);offset+=len(batch)
+            if offset>=int(data["count"]): break
+            if not batch: raise ValueError("Audit pagination incomplete")
     q=pd.DataFrame(check)
     q["observation"]=pd.to_datetime(q.date);q["audit_release"]=pd.to_datetime(q.realtime_start);q["audit_value"]=pd.to_numeric(q.value,errors="coerce")
     q=q.sort_values("audit_release").drop_duplicates("observation")
@@ -80,8 +95,14 @@ def align(g,f,s):
     else: change=v.diff(20); lag=20
     if s in ["CPIAUCSL","INDPRO","UNRATE"]:
         months=f.observation.dt.year*12+f.observation.dt.month
-        change=change.where(months-months.shift(lag)==lag)
-    events=pd.DataFrame({"release":pd.concat([f.release,f.release.shift(lag)],axis=1).max(axis=1),"observation":f.observation,"value":v,"change":change}).dropna().sort_values(["release","observation"])
+        lookup=pd.Series(v.to_numpy(),index=months)
+        releases=pd.Series(f.release.to_numpy(),index=months)
+        prior=pd.Series(lookup.reindex(months-lag).to_numpy(),index=f.index)
+        prior_release=pd.Series(releases.reindex(months-lag).to_numpy(),index=f.index)
+        change=v-prior if s=="UNRATE" else (v/prior-1)*100
+    else:
+        prior_release=f.release.shift(lag)
+    events=pd.DataFrame({"release":pd.concat([f.release,prior_release],axis=1).max(axis=1),"observation":f.observation,"value":v,"change":change}).dropna().sort_values(["release","observation"])
     events=events[events.observation==events.observation.cummax()].drop_duplicates("release",keep="last")
     left=pd.DataFrame({"date":pd.to_datetime(g.index,utc=True).tz_convert(None).normalize().astype("datetime64[ns]")})
     events["release"]=events.release.astype("datetime64[ns]")
@@ -121,6 +142,7 @@ def run():
             for k in x: m[s+"_"+k]=x[k]
         except Exception as e:
             diag[s]["error"]=type(e).__name__
+            if isinstance(e,RuntimeError): diag[s]["detail"]=str(e)
             for k in ["value","change"]: m[s+"_"+k]=np.nan
     regime=classify(m)
     # Macro blocks entries only; existing technical exits preserved.
@@ -163,15 +185,14 @@ def run():
         ablation={k:{"train":simulate(("only_"+k,*tech[1:]),0,a,prices,signals),"test":simulate(("only_"+k,*tech[1:]),a,b,prices,signals)} for k in filters}
         v=np.r_[10000.,10000./(prices[a,0]*1.001)*prices[a:b,3]];v[-1]*=.999
         benchmark={"return_pct":float((v[-1]/10000-1)*100),"drawdown_pct":float((v/np.maximum.accumulate(v)-1).min()*100),"fees_eur":float(10000/1.001*.001+v[-1]/.999*.001)}
-        folds.append({"individual_filters":ablation,"buy_hold":benchmark,"train_end":str(g.index[a-1]),"test_start":str(g.index[a]),"test_end":str(g.index[b-1]),"train_coverage":coverage,"joint_train_coverage":joint,"joint_test_coverage":float((regime.iloc[a:b]!="unknown").mean()),"technical":{"config":tech,"train":tt,"test":simulate(tech,a,b,prices,signals)},"combined":{"config":comb,"train":ct,"test":simulate(comb,a,b,prices,signals)},"regimes":regime.iloc[a:b].value_counts().to_dict()})
-    return {"status":"ok" if all(x["joint_train_coverage"]>=.8 for x in folds) else "macro_coverage_insufficient","folds":folds,"diagnostics":diag,"latest_regime":regime.iloc[-1],"returns":{k:float((np.prod([1+x[k]["test"]["return_pct"]/100 for x in folds])-1)*100) for k in ["technical","combined"]},"limitations":"ALFRED output_type 1 vintage intervals, earliest returned record; boundary records excluded conservatively. Cross-check against output_type 4; agreement is API consistency, not independent source authentication. Individual filters use technical fold parameters, not causal attribution. Buy and hold is full exposure, unlike capped strategies. Fixed mandatory series, strict prior calendar release date, training-only coverage gate. Regimes are experimental proxies, not official recession dates. Economic Radar current snapshot only, no historical use without timestamped archives. Same V0.6.2 risk engine and grid, reset capital each fold, no pristine holdout, futures proxy, approximate FX, no spread or rollover."}
+        folds.append({"individual_filters":ablation,"buy_hold":benchmark,"train_end":str(g.index[a-1]),"test_start":str(g.index[a]),"test_end":str(g.index[b-1]),"train_coverage":coverage,"joint_train_coverage":joint,"test_coverage":{s:float(m[[s+"_value",s+"_change"]].iloc[a:b].notna().all(axis=1).mean()) for s in SERIES},"joint_test_coverage":float((regime.iloc[a:b]!="unknown").mean()),"technical":{"config":tech,"train":tt,"test":simulate(tech,a,b,prices,signals)},"combined":{"config":comb,"train":ct,"test":simulate(comb,a,b,prices,signals)},"regimes":regime.iloc[a:b].value_counts().to_dict()})
+    return {"status":"ok" if all(x["joint_train_coverage"]>=.8 and x["joint_test_coverage"]>=.8 for x in folds) else "macro_coverage_insufficient","folds":folds,"diagnostics":diag,"latest_regime":regime.iloc[-1],"returns":{k:float((np.prod([1+x[k]["test"]["return_pct"]/100 for x in folds])-1)*100) for k in ["technical","combined"]},"limitations":"ALFRED output_type 1 vintage intervals, earliest returned record; boundary records excluded conservatively. Cross-check against output_type 4; agreement is API consistency, not independent source authentication. Individual filters use technical fold parameters, not causal attribution. Buy and hold is full exposure, unlike capped strategies. Fixed mandatory series, strict prior calendar release date, training-only coverage gate. Regimes are experimental proxies, not official recession dates. Economic Radar current snapshot only, no historical use without timestamped archives. Same V0.6.2 risk engine and grid, reset capital each fold, no pristine holdout, futures proxy, approximate FX, no spread or rollover."}
 
 if __name__=="__main__":
     try: result=run()
     except Exception as e:
-        import traceback
-        traceback.print_exc()
+        print("Macro validation failed:",type(e).__name__)
         result={"status":"unavailable","error":type(e).__name__}
-    result.update(version="0.6.5",run_id=os.getenv("GITHUB_RUN_ID"),source_sha=os.getenv("GITHUB_SHA"),economic_radar=economic_snapshot())
+    result.update(version="0.6.5.1",run_id=os.getenv("GITHUB_RUN_ID"),source_sha=os.getenv("GITHUB_SHA"),economic_radar=economic_snapshot())
     Path("macro_validation.json").write_text(json.dumps(result,indent=2,allow_nan=False))
     if result["status"]!="ok": raise SystemExit(1)
