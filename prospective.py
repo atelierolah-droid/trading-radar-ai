@@ -70,3 +70,34 @@ def fill(s, order_id, bar_time, price, marks):
     o.update(status="filled",bar_time=bar_time,price=price,qty=qty)
     record(s,dict(event="paper_fill",id=order_id,bar_time=bar_time))
     return True
+
+def mark(s, book, bar_time, marks, distances):
+    verify(s)
+    t=timestamp(bar_time)
+    b=s["books"][book]
+    if b.get("last_mark") and t<=timestamp(b["last_mark"]): return False
+    for a,v in b["positions"].items():
+        if a not in marks or not math.isfinite(marks[a]) or marks[a]<=0:
+            raise ValueError("missing or invalid mark")
+    def net():
+        return b["cash"]+sum(v["qty"]*marks[a]*(1-COST)*(1-FEE) for a,v in b["positions"].items())
+    eq=net()
+    prior=b.get("last_equity",b["initial"])
+    b["peak"]=max(b["peak"],eq)
+    b["halted"]=b["halted"] or eq<=.9*b["peak"]
+    daily=eq<=.98*prior
+    b["daily_block"]=daily
+    exits=[]
+    for a,v in list(b["positions"].items()):
+        p=marks[a]
+        if b["halted"] or daily or p<=v["stop"]:
+            proceeds=v["qty"]*p*(1-COST)*(1-FEE)
+            b["cash"]+=proceeds
+            exits.append(dict(asset=a,price=p,pnl=proceeds-v["cost"],reason="risk" if b["halted"] or daily else "stop"))
+            del b["positions"][a]
+        elif a in distances and math.isfinite(distances[a]) and distances[a]>0:
+            v["stop"]=max(v["stop"],p-distances[a])
+    b["last_mark"]=bar_time
+    b["last_equity"]=net()
+    record(s,dict(event="mark",book=book,time=bar_time,equity=b["last_equity"],exits=exits))
+    return True
