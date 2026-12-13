@@ -1,21 +1,22 @@
 import numpy as np
 from tactical import simulate,benchmark,FEE
-from tactical_filter_lab import variant
+from tactical_filter_lab import masks
 from tactical_research import metrics,eligible
+def raw_candidate(f,family,n):
+    c=f.Close
+    if family=="momentum": return (c.pct_change(n)>.005)&(c>c.ewm(span=50).mean())
+    if family=="breakout": return c>f.High.shift().rolling(n).max()
+    return (c<c.rolling(n).mean())&(c>c.shift())
 def prepare_candidates(frames):
     out={}
     for family in ("momentum","breakout","pullback"):
         for n in (12,24,48):
             fs={}
             for s,f in frames.items():
-                f=f.copy();c=f.Close
-                if family=="momentum": raw=(c.pct_change(n)>.005)&(c>c.ewm(span=50).mean())
-                elif family=="breakout": raw=c>f.High.shift().rolling(n).max()
-                else: raw=(c<c.rolling(n).mean())&(c>c.shift())
-                vol=f.atr/c
-                f["reversion"]=(raw&(vol>=.0015)&(vol<=.025)&(4*vol>=8*FEE)&(f.trend1==1)&(f.trend4==1)).astype(int)
+                f=f.copy()
+                f["reversion"]=(raw_candidate(f,family,n)&masks(f,s).all(axis=1)).astype(int)
                 fs[s]=f
-            out[f"{family}_{n}"]=variant(fs)
+            out[f"{family}_{n}"]=fs
     return out
 def choose(trials):
     valid=[t for t in trials if t["eligible"]]
