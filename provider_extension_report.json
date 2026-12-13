@@ -1,0 +1,44 @@
+{
+  "version": "0.8.5.1",
+  "mode": "shadow",
+  "decision": "NO TRADE",
+  "authorized": false,
+  "providers": {
+    "kraken": {
+      "bid": 48056.8,
+      "ask": 48056.9,
+      "mid": 48056.850000000006,
+      "spread_bps": 0.020808688043129086,
+      "provider_trade_time": null,
+      "status": "ok",
+      "received": "2026-12-13T18:45:40.885721+00:00",
+      "latency_ms": 79
+    },
+    "coinbase": {
+      "bid": 48055.84,
+      "ask": 48055.85,
+      "mid": 48055.845,
+      "spread_bps": 0.002080912322327756,
+      "provider_trade_time": "2026-12-13T18:45:41.137501986Z",
+      "status": "ok",
+      "received": "2026-12-13T18:45:42.012720+00:00",
+      "latency_ms": 27
+    },
+    "gold": {
+      "reference_price": 3731.419922,
+      "provider_time": "2026-12-13T18:45:29Z",
+      "status": "ok",
+      "received": "2026-12-13T18:45:43.423404+00:00",
+      "latency_ms": 311
+    },
+    "fx": {
+      "reference_fx": 1.082,
+      "reference_date": "2026-12-11",
+      "status": "ok",
+      "received": "2026-12-13T18:45:44.567261+00:00",
+      "latency_ms": 44
+    }
+  },
+  "btc_agreement": true,
+  "limitations": "Venue-specific bid/ask snapshots; Kraken has no quote timestamp, Coinbase time is last trade. Reference FX is not executable. No independent gold or equity confirmation. No execution authorization."
+}
