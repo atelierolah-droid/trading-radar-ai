@@ -21,9 +21,12 @@ def main():
     daily=load()
     now=pd.Timestamp.now(tz="UTC")
     cal=xc.get_calendar("XNYS",start=(now-pd.Timedelta(days=30)).date().isoformat(),end=(now+pd.Timedelta(days=30)).date().isoformat())
-    completed=[x for x in cal.sessions if cal.session_close(x)<now]
-    if not completed: raise ValueError("no completed session")
-    last=completed[-1]
+    schedule=cal.schedule
+    closes=pd.to_datetime(schedule["close"],utc=True)
+    completed=closes[closes<now]
+    if completed.empty: raise ValueError("no completed session")
+    last=completed.index[-1]
+    last_close=completed.iloc[-1]
     daily=daily.loc[pd.DatetimeIndex(daily.index).date<=last.date()]
     # Tactical remains disabled unless fresh walk-forward selection is available.
     tr={"status":"unavailable","selected":"NO TRADE"}
@@ -31,7 +34,7 @@ def main():
         tr=tactical.run()
     issued=datetime.now(timezone.utc).isoformat()
     execute(s,frames,issued)
-    cycle(s,issued,daily,cal.session_close(last).isoformat(),tr,frames)
+    cycle(s,issued,daily,last_close.isoformat(),tr,frames)
     if set(ASSETS).issubset(frames):
         common=frames[ASSETS[0]].index
         for a in ASSETS: common=common.intersection(frames[a].index)
