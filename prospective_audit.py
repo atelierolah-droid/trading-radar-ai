@@ -62,6 +62,8 @@ def synchronized_risk(s, frames, now):
     for b in s["books"].values():
         for a,v in b["positions"].items():
             row=frames[a].loc[t]
+            if not math.isfinite(float(row.fx)) or row.fx<=0: return {"status":"unavailable","reason":"invalid FX"}
+            if pd.Timestamp(v.get("entry_time",t))>t: return {"status":"unavailable","reason":"mark precedes entry"}
             price=float(row.Close/row.fx)
             if not math.isfinite(price) or price<=0: return {"status":"unavailable","reason":"invalid mark"}
             exposure+=v["qty"]*price
@@ -71,6 +73,7 @@ def synchronized_risk(s, frames, now):
     result={"status":"ok","time":t.isoformat(),"equity_eur":equity,"exposure_eur":exposure,
             "exposure_pct":100*exposure/equity if equity>0 else None,"peak":peak,
             "drawdown_pct":100*(1-equity/peak)}
+    result["halted"]=prior.get("halted",False) or result["drawdown_pct"]>=10 or equity<=9000
     s["global_mark"]=result
     record(s,dict(event="global_mark",time=t.isoformat(),equity=equity))
     return result
