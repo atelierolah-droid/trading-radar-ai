@@ -44,3 +44,16 @@ class CycleTests(unittest.TestCase):
         session,close=completed_session(pd.Timestamp("2026-12-13T23:20:00Z"))
         self.assertEqual(str(session.date()),"2026-12-11")
         self.assertEqual(close,pd.Timestamp("2026-12-11T21:00:00Z"))
+
+    def test_reference_exact_net_and_idempotency(self):
+        from prospective import FEE,COST
+        s=initial()
+        record(s,dict(event="signal_cycle",time="2026-12-14T12:00:00+00:00"))
+        prices={a:100. for a in ASSETS}
+        t="2026-12-14T14:30:00+00:00"
+        expected=6000+2000*(1-FEE)*(1-COST)/((1+FEE)*(1+COST))
+        self.assertAlmostEqual(net_reference(s,t,prices),expected)
+        n=len(s["journal"])
+        self.assertAlmostEqual(net_reference(s,t,{a:200. for a in ASSETS}),expected)
+        self.assertEqual(len(s["journal"]),n)
+        self.assertAlmostEqual(net_reference(s,"2026-12-14T14:45:00+00:00",{a:110. for a in ASSETS}),6000+(expected-6000)*1.1)
