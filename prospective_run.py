@@ -10,6 +10,7 @@ from prospective_market import execute
 from prospective_dashboard import report
 from prospective import record
 from prospective_performance import performance
+from prospective_live import validate_frames
 from prospective_audit import audit,global_risk,synchronized_risk
 
 def completed_session(now):
@@ -39,6 +40,7 @@ def main():
     if len(frames)==len(tactical.ASSETS):
         tr=tactical.run()
     issued=datetime.now(timezone.utc).isoformat()
+    frames,quality=validate_frames(frames,issued)
     pre=synchronized_risk(s,frames,issued)
     s["global_block"]=pre["status"]!="ok" or pre.get("halted",False)
     record(s,dict(event="global_gate",time=issued,blocked=s["global_block"]))
@@ -62,6 +64,7 @@ def main():
     output['global_risk_audit']=global_risk(s)
     output['synchronized_risk']=synced
     output['performance']=performance(s,synced)
+    output['live_validation']={'version':'0.9.4','quality':quality,'benchmark_initialized':bool(s.get('reference')),'virtual_fills':output['orders']['filled']}
     save_state(s)
     Path("prospective_report.json").write_text(json.dumps(output,allow_nan=False,indent=2))
 if __name__=="__main__": main()
