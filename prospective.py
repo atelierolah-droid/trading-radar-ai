@@ -42,7 +42,7 @@ def queue(s, book, asset, issued, distance, signal):
     if signal!="BUY" or not math.isfinite(distance) or distance<=0: return
     if book not in s["books"]: raise ValueError("unknown book")
     key=digest([book,asset,issued,signal])
-    if any(o["id"]==key for o in s["orders"]): return
+    if any(o["id"]==key or (o["book"]==book and o["asset"]==asset and o["status"]=="pending") for o in s["orders"]): return
     s["orders"].append(dict(id=key,book=book,asset=asset,issued=issued,distance=distance,status="pending"))
     record(s,dict(event="queued",id=key,issued=issued))
 
@@ -86,7 +86,12 @@ def mark(s, book, bar_time, marks, distances):
     prior=b.get("last_equity",b["initial"])
     b["peak"]=max(b["peak"],eq)
     b["halted"]=b["halted"] or eq<=.9*b["peak"]
-    daily=eq<=.98*prior
+    day=t.date().isoformat()
+    if b.get("risk_day")!=day:
+        b["risk_day"]=day
+        b["day_start_equity"]=prior
+        b["daily_block"]=False
+    daily=b.get("daily_block",False) or eq<=.98*b["day_start_equity"]
     b["daily_block"]=daily
     exits=[]
     for a,v in list(b["positions"].items()):
@@ -123,3 +128,11 @@ def close(s, book, asset, bar_time, price, reason):
     record(s,dict(event="paper_exit",book=book,asset=asset,bar_time=bar_time,price=price,
                   pnl_eur=proceeds-v["cost"],reason=reason))
     return True
+
+def expire(s, now, max_hours=24):
+    verify(s)
+    t=timestamp(now)
+    for o in s["orders"]:
+        if o["status"]=="pending" and (t-timestamp(o["issued"])).total_seconds()>max_hours*3600:
+            o["status"]="expired"
+            record(s,dict(event="expired",id=o["id"],time=now))
