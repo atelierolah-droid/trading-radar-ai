@@ -58,3 +58,17 @@ class AuditTests(unittest.TestCase):
         self.assertTrue(s["books"]["Core"]["positions"])
         mark(s,"Core","2026-12-14T15:15:00+00:00",{"GLD":100},{})
         self.assertFalse(s["books"]["Core"]["positions"])
+
+    def test_performance_roundtrip_costs(self):
+        from prospective_performance import performance
+        from prospective import FEE,COST
+        s=initial()
+        queue(s,"Core","GLD","2026-12-14T12:00:00+00:00",5,"BUY")
+        fill(s,s["orders"][0]["id"],"2026-12-14T14:30:00+00:00",100,{})
+        q=s["orders"][0]["qty"]
+        mark(s,"Core","2026-12-14T14:45:00+00:00",{"GLD":94},{})
+        eq=s["books"]["Core"]["cash"]+2000
+        p=performance(s,{"status":"ok","equity_eur":eq})
+        self.assertAlmostEqual(p["total_cost_eur"],q*(100*((1+FEE)*(1+COST)-1)+94*(1-(1-FEE)*(1-COST))))
+        self.assertAlmostEqual(p["realized_pnl_eur"],eq-10000)
+        self.assertIsNone(p["reference_return_pct"])
