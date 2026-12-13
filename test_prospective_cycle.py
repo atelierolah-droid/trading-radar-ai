@@ -25,3 +25,15 @@ class CycleTests(unittest.TestCase):
             self.assertEqual(load_state(p),s)
     def test_no_trade(self):
         self.assertEqual(tactical_signals({"status":"ok","selected":"NO TRADE"},{},"2026-12-14T12:00:00+00:00"),[])
+
+    def test_weekly_future_close(self):
+        from prospective_signals import weekly_core
+        self.assertEqual(weekly_core(initial(),None,"2026-12-14T12:00:00+00:00","2026-12-14T21:00:00+00:00"),[])
+    def test_tactical_incomplete_universe(self):
+        self.assertEqual(tactical_signals({"status":"ok","selected":"momentum"},{},"2026-12-14T12:00:00+00:00"),[])
+    def test_dashboard_initial(self):
+        from prospective_dashboard import report
+        r=report(initial())
+        self.assertFalse(r["authorized"])
+        self.assertEqual(r["books"]["Core"]["equity_eur"],8000.)
+        self.assertEqual(r["books"]["Tactical"]["equity_eur"],2000.)
