@@ -59,15 +59,21 @@ def locked(path):
         fcntl.flock(f,fcntl.LOCK_EX)
         try: yield
         finally: fcntl.flock(f,fcntl.LOCK_UN)
-def transact(path,order,q,*,authorized=False):
+def transact(path,order,q,*,authorized=False,observations=None,history=None,registry=None,returns=None):
     if not authorized: raise ValueError("manual authorization required")
     with locked(path):
         s=json.loads(Path(path).read_text())
         if s["suspended"] or s["mode"]!="paper_manual": raise ValueError("disabled")
         # Never execute an already-used client id, even with a new quote.
         if any(o["id"]==order["id"] for o in s["orders"]): raise ValueError("duplicate order")
-        fill=model(order,q)
+        from data_quality import run_gate
+        from global_risk import preflight
+        event=run_gate(Path(path).with_name("quality_audit.json"),s,order["asset"],observations or [],history or [],registry or {})
+        if event["decision"]!="PASS": raise ValueError("NO TRADE: quality gate")
+        fill=model(order,event["selected"])
         if fill is None: return None
+        if returns is None: raise ValueError("risk history required")
+        preflight(s,fill,returns)
         s=apply(s,fill,authorized=True);save(path,s);return s
 def mark_file(path,quotes):
     with locked(path):
