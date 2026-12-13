@@ -1,7 +1,7 @@
-name: Tactical V0.7.3 validation
+name: Tactical V0.7.3.1 diagnostic validation
 on:
   push:
-    branches: [tactical-v073]
+    branches: [tactical-v0731]
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,10 +16,11 @@ jobs:
           python-version: '3.11'
       - run: pip install numpy pandas yfinance
       - run: python -m py_compile tactical.py tactical_research.py tactical_filter_lab.py tactical_compare.py tactical_v070.py
-      - run: python -m unittest test_tactical_research test_tactical_lab
+      - run: python -m unittest test_tactical_research test_tactical_lab test_tactical_diagnostic
       - run: node --check tactical.js
       - run: python validate_tactical_archive.py > tactical-validation-report.json
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: tactical-validation-report
           path: tactical-validation-report.json
