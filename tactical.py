@@ -54,7 +54,9 @@ def prepare(f,fx):
     f["NO TRADE"]=0
     return f
 
-def simulate(frames,rule,start,end):
+def simulate(frames,rule,start,end, audit=None):
+    def count(k):
+        if audit is not None: audit[k]=audit.get(k,0)+1
     if rule=="NO TRADE": return {"return_pct":0.,"equity_eur":CAPITAL,"drawdown_pct":0.,"fees_eur":0.,"closed_trades":0,"win_rate_pct":None,"halted":False,"open_positions":0,"trades":[],"curve":[]}
     # Signals at completed bar, entry at next available bar open. No overnight
     # assumption: gaps execute at actual next open. Portfolio shared across assets.
@@ -83,13 +85,22 @@ def simulate(frames,rule,start,end):
             v=positions[s];op=r.Open/r.fx
             if halt or day_halt or op<=v["stop"] or op>=v["target"] or t-v["time"]>=pd.Timedelta(hours=72):
                 close(s,min(op,v["target"]) if op>=v["target"] and not(halt or day_halt) else op,t,"open_exit");exited.add(s)
+        for s,r,p in rows:
+            if p[rule]==1:
+                count("next_open_signal")
+                if not (np.isfinite(r.fx) and r.fx>0): count("invalid_fx")
         for s,r,p in sorted(valid,key=lambda x:float(x[2].strength) if np.isfinite(x[2].strength) else -1,reverse=True):
-            if halt or day_halt or s in positions or s in exited or len(positions)>=3 or p[rule]!=1: continue
+            if p[rule]!=1: continue
+            if halt or day_halt: count("halt");continue
+            if s in positions: count("already_open");continue
+            if s in exited: count("same_bar_exit");continue
+            if len(positions)>=3: count("position_limit");continue
             op=r.Open/r.fx;distance=2*p.atr/r.fx
-            if not np.isfinite(distance) or 2*distance/op<8*FEE: continue
-            if not np.isfinite(distance) or not 0<distance<op: continue
+            if not np.isfinite(distance) or 2*distance/op<8*FEE: count('entry_cost_or_atr');continue
+            if not np.isfinite(distance) or not 0<distance<op: count('invalid_stop');continue
             qty=min(10/(distance+FEE*(2*op-distance)),cash/(op*(1+FEE)),equity()*.35/(op*(1+FEE)))
-            if qty*op<25: continue
+            if qty*op<25: count('minimum_notional');continue
+            count('entered')
             cost=qty*op*(1+FEE);cash-=cost;fees+=qty*op*FEE
             positions[s]={"qty":qty,"entry":op,"cost":cost,"stop":op-distance,"target":op+2*distance,"time":t}
         for s,r,p in valid:
