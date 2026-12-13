@@ -1,0 +1,26 @@
+name: Low Turnover V0.8.7.2
+on:
+  push:
+    branches: [profitability-v0872]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/profitability-v0872'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - run: python -m unittest -v test_adaptive_multi test_low_turnover
+      - run: python low_turnover.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: low-turnover-report
+          path: low_turnover_report.json
+          if-no-files-found: error
