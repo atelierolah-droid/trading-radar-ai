@@ -1,0 +1,39 @@
+name: Live Data V0.8.5 Validation
+on:
+  push:
+    branches: [live-data-v085]
+    paths-ignore: ['provider_report.json','provider_health_history.json']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: live-data-v085
+  cancel-in-progress: false
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/live-data-v085'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install requests 'exchange-calendars==4.11.3' numpy pandas
+      - run: python -m unittest -v test_live_data test_signal_engine test_portfolio test_execution test_data_quality test_global_risk
+      - run: node --check providers.js
+      - run: python live_data.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-data-validation
+          path: |
+            provider_report.json
+            provider_health_history.json
+      - if: always()
+        run: |
+          if [ ! -f provider_report.json ]; then exit 0; fi
+          git config user.name live-data-validation
+          git config user.email live-data-validation@users.noreply.github.com
+          git add provider_report.json provider_health_history.json
+          git diff --cached --quiet || git commit -m "Persist provider diagnostics"
+          git push origin HEAD:live-data-v085
