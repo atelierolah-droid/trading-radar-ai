@@ -10,6 +10,16 @@ from prospective_market import execute
 from prospective_dashboard import report
 from prospective import record
 
+def completed_session(now):
+    cal=xc.get_calendar("XNYS",start=(now-pd.Timedelta(days=30)).date().isoformat(),end=(now+pd.Timedelta(days=30)).date().isoformat())
+    schedule=cal.schedule
+    closes=pd.to_datetime(schedule["close"],utc=True)
+    completed=closes[closes<now]
+    if completed.empty: raise ValueError("no completed session")
+    last=completed.index[-1]
+    last_close=completed.iloc[-1]
+    return last,last_close
+
 def main():
     s=load_state()
     fx=tactical.bars("EURUSD=X")
@@ -20,13 +30,7 @@ def main():
         except Exception as e: errors[a]=type(e).__name__
     daily=load()
     now=pd.Timestamp.now(tz="UTC")
-    cal=xc.get_calendar("XNYS",start=(now-pd.Timedelta(days=30)).date().isoformat(),end=(now+pd.Timedelta(days=30)).date().isoformat())
-    schedule=cal.schedule
-    closes=pd.to_datetime(schedule["close"],utc=True)
-    completed=closes[closes<now]
-    if completed.empty: raise ValueError("no completed session")
-    last=completed.index[-1]
-    last_close=completed.iloc[-1]
+    last,last_close=completed_session(now)
     daily=daily.loc[pd.DatetimeIndex(daily.index).date<=last.date()]
     # Tactical remains disabled unless fresh walk-forward selection is available.
     tr={"status":"unavailable","selected":"NO TRADE"}
