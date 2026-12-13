@@ -66,5 +66,6 @@ if __name__=="__main__":
         ret=historical();out=metrics(s,ret);out.update(status="ok",last_date=str(ret.index[-1]),source="Yahoo Finance adjusted daily closes; common dates; EUR conversion")
     except Exception as e:
         out={"status":"unavailable","error":type(e).__name__}
-    out.update(version="0.8.3",mode="paper_disabled")
+    out.update(version="0.8.3.1",mode="paper_disabled")
     save("global_risk_report.json",out)
+    if out["status"]!="ok": raise SystemExit(1)
