@@ -102,3 +102,41 @@ def mark(s, book, bar_time, marks, distances):
     b["last_equity"]=net()
     record(s,dict(event="mark",book=book,time=bar_time,equity=b["last_equity"],exits=exits))
     return True
+
+def equity(book, marks):
+    return book["cash"]+sum(v["qty"]*marks[a]*(1-COST)*(1-FEE) for a,v in book["positions"].items())
+
+def close(s, book, asset, bar_time, price, reason):
+    verify(s)
+    t=timestamp(bar_time)
+    b=s["books"][book]
+    v=b["positions"].get(asset)
+    if not v: return False
+    entry=next(o for o in reversed(s["orders"]) if o["book"]==book and o["asset"]==asset and o["status"]=="filled")
+    if t<=timestamp(entry["bar_time"]): return False
+    if not math.isfinite(price) or price<=0: raise ValueError("invalid exit")
+    proceeds=v["qty"]*price*(1-COST)*(1-FEE)
+    b["cash"]+=proceeds
+    del b["positions"][asset]
+    record(s,dict(event="paper_exit",book=book,asset=asset,bar_time=bar_time,price=price,
+                  pnl_eur=proceeds-v["cost"],reason=reason))
+    return True
+
+def mark(s, book, bar_time, marks, distances):
+    verify(s)
+    t=timestamp(bar_time)
+    b=s["books"][book]
+    if b.get("last_mark") and t<=timestamp(b["last_mark"]): return False
+    for a in b["positions"]:
+        if not math.isfinite(marks[a]) or marks[a]<=0: raise ValueError("invalid mark")
+    eq=equity(b,marks)
+    b["peak"]=max(b["peak"],eq)
+    b["halted"]=b["halted"] or eq<=.9*b["peak"]
+    b["last_mark"]=bar_time
+    b["equity"]=eq
+    for a,v in b["positions"].items():
+        d=distances.get(a)
+        if d is not None and math.isfinite(d) and d>0:
+            v["stop"]=max(v["stop"],marks[a]-d)
+    record(s,dict(event="mark",book=book,bar_time=bar_time,equity=eq,halted=b["halted"]))
+    return True
