@@ -74,6 +74,8 @@ def synchronized_risk(s, frames, now):
             "exposure_pct":100*exposure/equity if equity>0 else None,"peak":peak,
             "drawdown_pct":100*(1-equity/peak)}
     result["halted"]=prior.get("halted",False) or result["drawdown_pct"]>=10 or equity<=9000
+    if result["halted"]:
+        result["halt_time"]=prior.get("halt_time",now)
     s["global_mark"]=result
     record(s,dict(event="global_mark",time=t.isoformat(),equity=equity))
     return result
