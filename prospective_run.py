@@ -9,6 +9,7 @@ from prospective_cycle import load_state,save_state,cycle,net_reference
 from prospective_market import execute
 from prospective_dashboard import report
 from prospective import record
+from prospective_audit import audit
 
 def completed_session(now):
     cal=xc.get_calendar("XNYS",start=(now-pd.Timedelta(days=30)).date().isoformat(),end=(now+pd.Timedelta(days=30)).date().isoformat())
@@ -49,6 +50,9 @@ def main():
                 prices={a:float(frames[a].loc[t,"Open"]/frames[a].loc[t,"fx"]) for a in ASSETS}
                 net_reference(s,t.isoformat(),prices)
     record(s,dict(event="provider_diagnostic",time=issued,errors=errors,tactical_status=tr.get("status")))
+    reconciliation=audit(s)
+    output=report(s)
+    output['accounting_audit']=reconciliation
     save_state(s)
-    Path("prospective_report.json").write_text(json.dumps(report(s),allow_nan=False,indent=2))
+    Path("prospective_report.json").write_text(json.dumps(output,allow_nan=False,indent=2))
 if __name__=="__main__": main()
