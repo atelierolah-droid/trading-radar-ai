@@ -1,17 +1,17 @@
-name: Live Data V0.8.5 Validation
+name: Live Data V0.8.5.1 Validation
 on:
   push:
-    branches: [live-data-v085]
-    paths-ignore: ['provider_report.json','provider_health_history.json']
+    branches: [live-data-v0851]
+    paths-ignore: ['provider_report.json','provider_health_history.json','provider_extension_report.json']
   workflow_dispatch:
 permissions:
   contents: write
 concurrency:
-  group: live-data-v085
+  group: live-data-v0851
   cancel-in-progress: false
 jobs:
   validate:
-    if: github.ref == 'refs/heads/live-data-v085'
+    if: github.ref == 'refs/heads/live-data-v0851'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -19,14 +19,16 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install requests 'exchange-calendars==4.11.3' numpy pandas
-      - run: python -m unittest -v test_live_data test_signal_engine test_portfolio test_execution test_data_quality test_global_risk
+      - run: python -m unittest -v test_live_extension test_live_data test_signal_engine test_portfolio test_execution test_data_quality test_global_risk
       - run: node --check providers.js
       - run: python live_data.py
+      - run: python live_extension.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: live-data-validation
           path: |
+            provider_extension_report.json
             provider_report.json
             provider_health_history.json
       - if: always()
@@ -35,5 +37,6 @@ jobs:
           git config user.name live-data-validation
           git config user.email live-data-validation@users.noreply.github.com
           git add provider_report.json provider_health_history.json
+          if [ -f provider_extension_report.json ]; then git add provider_extension_report.json; fi
           git diff --cached --quiet || git commit -m "Persist provider diagnostics"
-          git push origin HEAD:live-data-v085
+          git push origin HEAD:live-data-v0851
