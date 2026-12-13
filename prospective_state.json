@@ -142,6 +142,22 @@
       "previous": "d05e3b57088e9803dfd426d38aae29af7dd5b24388b793103092e205a4fd688e",
       "state_hash": "44a288603f00f467c0c4a505e2e5b1ad3786fdb694c61743d9076be2d83947b8",
       "hash": "de9bc80d00c09dabe9bc238a243e9c2ccd09f25179ba5dfb469d8f6065b9bb6a"
+    },
+    {
+      "event": "signal_cycle",
+      "time": "2026-12-13T23:25:26.216645+00:00",
+      "previous": "de9bc80d00c09dabe9bc238a243e9c2ccd09f25179ba5dfb469d8f6065b9bb6a",
+      "state_hash": "44a288603f00f467c0c4a505e2e5b1ad3786fdb694c61743d9076be2d83947b8",
+      "hash": "1d0c6b655a292bc3d466fb6ecaca02ad0f005e5345bdd9a63ea117e9e702a4ab"
+    },
+    {
+      "event": "provider_diagnostic",
+      "time": "2026-12-13T23:25:26.216645+00:00",
+      "errors": {},
+      "tactical_status": "ok",
+      "previous": "1d0c6b655a292bc3d466fb6ecaca02ad0f005e5345bdd9a63ea117e9e702a4ab",
+      "state_hash": "44a288603f00f467c0c4a505e2e5b1ad3786fdb694c61743d9076be2d83947b8",
+      "hash": "21355497ffcfa6211505cad73ef6ad57541892fa2861eba60878bfbde46ca6a5"
     }
   ]
 }

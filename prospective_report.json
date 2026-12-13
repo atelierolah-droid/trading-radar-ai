@@ -28,7 +28,19 @@
     "filled": 0,
     "expired": 0
   },
-  "observations": 2,
-  "journal_hash": "de9bc80d00c09dabe9bc238a243e9c2ccd09f25179ba5dfb469d8f6065b9bb6a",
-  "limitations": "Experimental paper simulation; no real orders. Equity reflects last completed mark."
+  "observations": 3,
+  "journal_hash": "21355497ffcfa6211505cad73ef6ad57541892fa2861eba60878bfbde46ca6a5",
+  "limitations": "Experimental paper simulation; no real orders. Equity reflects last completed mark.",
+  "accounting_audit": {
+    "Core": {
+      "expected_cash": 8000.0,
+      "actual_cash": 8000.0,
+      "difference": 0.0
+    },
+    "Tactical": {
+      "expected_cash": 2000.0,
+      "actual_cash": 2000.0,
+      "difference": 0.0
+    }
+  }
 }
