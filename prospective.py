@@ -90,6 +90,8 @@ def mark(s, book, bar_time, marks, distances):
     b["daily_block"]=daily
     exits=[]
     for a,v in list(b["positions"].items()):
+        entry=next(o for o in reversed(s["orders"]) if o["book"]==book and o["asset"]==a and o["status"]=="filled")
+        if t<=timestamp(entry["bar_time"]): raise ValueError("mark precedes entry")
         p=marks[a]
         if b["halted"] or daily or p<=v["stop"]:
             proceeds=v["qty"]*p*(1-COST)*(1-FEE)
@@ -120,23 +122,4 @@ def close(s, book, asset, bar_time, price, reason):
     del b["positions"][asset]
     record(s,dict(event="paper_exit",book=book,asset=asset,bar_time=bar_time,price=price,
                   pnl_eur=proceeds-v["cost"],reason=reason))
-    return True
-
-def mark(s, book, bar_time, marks, distances):
-    verify(s)
-    t=timestamp(bar_time)
-    b=s["books"][book]
-    if b.get("last_mark") and t<=timestamp(b["last_mark"]): return False
-    for a in b["positions"]:
-        if not math.isfinite(marks[a]) or marks[a]<=0: raise ValueError("invalid mark")
-    eq=equity(b,marks)
-    b["peak"]=max(b["peak"],eq)
-    b["halted"]=b["halted"] or eq<=.9*b["peak"]
-    b["last_mark"]=bar_time
-    b["equity"]=eq
-    for a,v in b["positions"].items():
-        d=distances.get(a)
-        if d is not None and math.isfinite(d) and d>0:
-            v["stop"]=max(v["stop"],marks[a]-d)
-    record(s,dict(event="mark",book=book,bar_time=bar_time,equity=eq,halted=b["halted"]))
     return True
