@@ -24,7 +24,14 @@ jobs:
       - run: pip install -r requirements.txt exchange-calendars==4.11.3
       - run: python -m unittest -v test_prospective test_shadow test_prospective_cycle test_prospective_audit test_prospective_market
       - run: python -m py_compile prospective_run.py prospective_market.py prospective_dashboard.py
+      - name: Dashboard JavaScript syntax
+        run: |
+          python -c "from pathlib import Path; s=Path('prospective.html').read_text(); Path('/tmp/prospective-dashboard.js').write_text(s.split('<script>',1)[1].split('</script>',1)[0])"
+          node --check /tmp/prospective-dashboard.js
       - run: python prospective_run.py
+      - name: Audit report contract
+        run: |
+          python -c "import json; from prospective import verify; s=json.load(open('prospective_state.json')); verify(s); r=json.load(open('prospective_report.json')); assert r['authorized'] is False and r['decision']=='NO TRADE'; assert r['journal_hash']==s['journal'][-1]['hash']; assert all(abs(b['difference'])<1e-7 for b in r['accounting_audit'].values()); assert 'performance' in r; h=r['performance']['history']; assert len({x['time'] for x in h})==len(h)"
       - uses: actions/upload-artifact@v4
         with:
           name: prospective-report
