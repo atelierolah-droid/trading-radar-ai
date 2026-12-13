@@ -54,6 +54,7 @@ def fill(s, order_id, bar_time, price, marks):
     if s["books"][o["book"]].get("last_mark") and timestamp(bar_time)<=timestamp(s["books"][o["book"]]["last_mark"]): return False
     if not math.isfinite(price) or price<=0: raise ValueError("invalid price")
     b=s["books"][o["book"]]
+    if s.get("global_mark",{}).get("halted") or s.get("global_block",False): return False
     if b["halted"] or b.get("daily_block") or o["asset"] in b["positions"]: return False
     # Treat all assets as correlated until a validated correlation model is connected.
     values=[v["qty"]*marks[a] for a,v in b["positions"].items()]
@@ -67,7 +68,7 @@ def fill(s, order_id, bar_time, price, marks):
     if n<25: return False
     qty=n/price
     b["cash"]-=n*(1+friction)
-    b["positions"][o["asset"]]=dict(qty=qty,entry=price,stop=price-o["distance"],cost=n*(1+friction))
+    b["positions"][o["asset"]]=dict(qty=qty,entry=price,stop=price-o["distance"],cost=n*(1+friction),entry_time=bar_time)
     o.update(status="filled",bar_time=bar_time,price=price,qty=qty)
     record(s,dict(event="paper_fill",id=order_id,bar_time=bar_time))
     return True
