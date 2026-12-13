@@ -1,0 +1,131 @@
+{
+  "version": "0.9.1",
+  "authorized": false,
+  "decision": "NO TRADE",
+  "books": {
+    "Core": {
+      "cash": 8000.0,
+      "initial": 8000.0,
+      "peak": 8000.0,
+      "positions": {},
+      "halted": false
+    },
+    "Tactical": {
+      "cash": 2000.0,
+      "initial": 2000.0,
+      "peak": 2000.0,
+      "positions": {},
+      "halted": false
+    }
+  },
+  "orders": [
+    {
+      "id": "a65e0be3e7acefb2c8a5e08037fffe6d2da5efb7a547156fd178cb7d9fb3190d",
+      "book": "Core",
+      "asset": "GLD",
+      "issued": "2026-12-13T23:23:49.761829+00:00",
+      "distance": 30.653267428607315,
+      "status": "pending"
+    },
+    {
+      "id": "642d77dd3ade749c6a03a9d71b7f8c8d6071cdcf8c3193c9102d4c3da7e1f7e2",
+      "book": "Core",
+      "asset": "SLV",
+      "issued": "2026-12-13T23:23:49.761829+00:00",
+      "distance": 6.7100866782243,
+      "status": "pending"
+    },
+    {
+      "id": "a725ac04d14fa18e2f2c8ee2a46ad7f0d5a02ff5fe60c0441c473cc52de420b3",
+      "book": "Core",
+      "asset": "SPY",
+      "issued": "2026-12-13T23:23:49.761829+00:00",
+      "distance": 48.04224152543611,
+      "status": "pending"
+    },
+    {
+      "id": "b21042307f2553c2230eb6d63704acaafd2fe9562ceadca5fe973edcaf6de8a0",
+      "book": "Core",
+      "asset": "QQQ",
+      "issued": "2026-12-13T23:23:49.761829+00:00",
+      "distance": 65.07417839030369,
+      "status": "pending"
+    },
+    {
+      "id": "bfc7e0595c67d02913fec120dd4ac1f75939d31e858b9d3107f6a4ae5f910739",
+      "book": "Core",
+      "asset": "USO",
+      "issued": "2026-12-13T23:23:49.761829+00:00",
+      "distance": 17.0483631693192,
+      "status": "pending"
+    }
+  ],
+  "journal": [
+    {
+      "event": "queued",
+      "id": "a65e0be3e7acefb2c8a5e08037fffe6d2da5efb7a547156fd178cb7d9fb3190d",
+      "issued": "2026-12-13T23:23:49.761829+00:00",
+      "book": "Core",
+      "asset": "GLD",
+      "previous": "",
+      "state_hash": "d45a50a3c2439698aec1e8834bc3c4b462a04741b03df535549d6961aedd18d5",
+      "hash": "55632d43c40e6e12928d04ef76cac40d5cf4056e134f3b69ea2329ddba484939"
+    },
+    {
+      "event": "queued",
+      "id": "642d77dd3ade749c6a03a9d71b7f8c8d6071cdcf8c3193c9102d4c3da7e1f7e2",
+      "issued": "2026-12-13T23:23:49.761829+00:00",
+      "book": "Core",
+      "asset": "SLV",
+      "previous": "55632d43c40e6e12928d04ef76cac40d5cf4056e134f3b69ea2329ddba484939",
+      "state_hash": "ddbae2b3b28cc1819af1a363c22c8d387144dda838247b9b13c8b7b033dae005",
+      "hash": "3c5fb3b89c5220153573d5161a56eff24b0335a5a91926405ddf790965faba30"
+    },
+    {
+      "event": "queued",
+      "id": "a725ac04d14fa18e2f2c8ee2a46ad7f0d5a02ff5fe60c0441c473cc52de420b3",
+      "issued": "2026-12-13T23:23:49.761829+00:00",
+      "book": "Core",
+      "asset": "SPY",
+      "previous": "3c5fb3b89c5220153573d5161a56eff24b0335a5a91926405ddf790965faba30",
+      "state_hash": "ca120b7bfedfb1a41455174d87c6b3a32acffe27113ce7431368cd9bebfc724e",
+      "hash": "8a79f7135efb27b06d3a87594eb548c60092a049a6a53a9fd448a361b0db8f03"
+    },
+    {
+      "event": "queued",
+      "id": "b21042307f2553c2230eb6d63704acaafd2fe9562ceadca5fe973edcaf6de8a0",
+      "issued": "2026-12-13T23:23:49.761829+00:00",
+      "book": "Core",
+      "asset": "QQQ",
+      "previous": "8a79f7135efb27b06d3a87594eb548c60092a049a6a53a9fd448a361b0db8f03",
+      "state_hash": "ad63932562d3ed972381c16763a91004a28f248897214206652968a899b254d5",
+      "hash": "4f0d45ae40343ef0f154f93292bc831276a8d097166f5f13147c496b67bb8668"
+    },
+    {
+      "event": "queued",
+      "id": "bfc7e0595c67d02913fec120dd4ac1f75939d31e858b9d3107f6a4ae5f910739",
+      "issued": "2026-12-13T23:23:49.761829+00:00",
+      "book": "Core",
+      "asset": "USO",
+      "previous": "4f0d45ae40343ef0f154f93292bc831276a8d097166f5f13147c496b67bb8668",
+      "state_hash": "44a288603f00f467c0c4a505e2e5b1ad3786fdb694c61743d9076be2d83947b8",
+      "hash": "f878575fa56e6f10c6d68ce02c060f53bb6e5a3319d053bf875865896283a266"
+    },
+    {
+      "event": "signal_cycle",
+      "time": "2026-12-13T23:23:49.761829+00:00",
+      "previous": "f878575fa56e6f10c6d68ce02c060f53bb6e5a3319d053bf875865896283a266",
+      "state_hash": "44a288603f00f467c0c4a505e2e5b1ad3786fdb694c61743d9076be2d83947b8",
+      "hash": "9335b113a2e5f3b5a08c3960707bbfd3fe377f37bdda0c62f8e8c5f9cd1107b1"
+    },
+    {
+      "event": "provider_diagnostic",
+      "time": "2026-12-13T23:23:49.761829+00:00",
+      "errors": {},
+      "tactical_status": "ok",
+      "previous": "9335b113a2e5f3b5a08c3960707bbfd3fe377f37bdda0c62f8e8c5f9cd1107b1",
+      "state_hash": "44a288603f00f467c0c4a505e2e5b1ad3786fdb694c61743d9076be2d83947b8",
+      "hash": "93868de9c4f33d8b612a0ad7f826b99c44c7fa420c3cb0fd98481f8a4e294ac9"
+    }
+  ]
+}
