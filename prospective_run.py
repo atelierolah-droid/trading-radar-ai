@@ -38,8 +38,12 @@ def main():
     if len(frames)==len(tactical.ASSETS):
         tr=tactical.run()
     issued=datetime.now(timezone.utc).isoformat()
+    pre=synchronized_risk(s,frames,issued)
+    s["global_block"]=pre["status"]!="ok" or pre.get("halted",False)
+    record(s,dict(event="global_gate",time=issued,blocked=s["global_block"]))
     execute(s,frames,issued)
-    cycle(s,issued,daily,last_close.isoformat(),tr,frames)
+    if not s["global_block"]:
+        cycle(s,issued,daily,last_close.isoformat(),tr,frames)
     if set(ASSETS).issubset(frames):
         common=frames[ASSETS[0]].index
         for a in ASSETS: common=common.intersection(frames[a].index)
