@@ -21,7 +21,7 @@ def main():
     daily=load()
     cal=xc.get_calendar("XNYS")
     now=pd.Timestamp.now(tz="UTC")
-    sessions=cal.sessions_in_range(pd.Timestamp(daily.index[0]).date(),now.date())
+    sessions=cal.sessions_in_range((now-pd.Timedelta(days=14)).date(),now.date())
     completed=[x for x in sessions if cal.session_close(x)<now]
     if not completed: raise ValueError("no completed session")
     last=completed[-1]
