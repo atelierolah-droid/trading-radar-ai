@@ -9,7 +9,7 @@ from prospective_cycle import load_state,save_state,cycle,net_reference
 from prospective_market import execute
 from prospective_dashboard import report
 from prospective import record
-from prospective_audit import audit
+from prospective_audit import audit,global_risk
 
 def completed_session(now):
     cal=xc.get_calendar("XNYS",start=(now-pd.Timedelta(days=30)).date().isoformat(),end=(now+pd.Timedelta(days=30)).date().isoformat())
@@ -53,6 +53,7 @@ def main():
     reconciliation=audit(s)
     output=report(s)
     output['accounting_audit']=reconciliation
+    output['global_risk_audit']=global_risk(s)
     save_state(s)
     Path("prospective_report.json").write_text(json.dumps(output,allow_nan=False,indent=2))
 if __name__=="__main__": main()
