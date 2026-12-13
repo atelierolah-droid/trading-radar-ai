@@ -47,3 +47,14 @@ class AuditTests(unittest.TestCase):
         self.assertFalse(s["books"]["Core"]["positions"])
         self.assertEqual(s["journal"][-1]["exits"][0]["reason"],"global_risk")
         self.assertAlmostEqual(audit(s)["Core"]["difference"],0)
+
+    def test_global_halt_no_retroactive_exit(self):
+        s=initial()
+        queue(s,"Core","GLD","2026-12-14T12:00:00+00:00",5,"BUY")
+        self.assertTrue(fill(s,s["orders"][0]["id"],"2026-12-14T14:30:00+00:00",100,{}))
+        s["global_mark"]={"halted":True,"halt_time":"2026-12-14T15:00:00+00:00"}
+        record(s,dict(event="test_halt"))
+        mark(s,"Core","2026-12-14T14:45:00+00:00",{"GLD":100},{})
+        self.assertTrue(s["books"]["Core"]["positions"])
+        mark(s,"Core","2026-12-14T15:15:00+00:00",{"GLD":100},{})
+        self.assertFalse(s["books"]["Core"]["positions"])
