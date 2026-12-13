@@ -1,0 +1,23 @@
+{
+  "version": "0.8.5",
+  "time": "2026-12-13T18:40:39.749397+00:00",
+  "providers": {
+    "kraken": {
+      "status": "ok",
+      "latency_ms": 223,
+      "completed_bars": 720,
+      "age_seconds": 640
+    },
+    "coinbase": {
+      "status": "ok",
+      "latency_ms": 69,
+      "completed_bars": 349,
+      "age_seconds": 640
+    }
+  },
+  "comparison": "research agreement only",
+  "decision": "NO TRADE",
+  "mode": "shadow",
+  "quality_gate": "no fresh comparable source",
+  "authorized": false
+}
