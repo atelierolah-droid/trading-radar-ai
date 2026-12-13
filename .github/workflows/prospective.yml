@@ -1,8 +1,8 @@
-name: Prospective V0.9.1
+name: Prospective V0.9.3 validation
 on:
   push:
     branches: [shadow-v091]
-    paths: ['prospective*.py','test_prospective*.py','.github/workflows/prospective.yml','prospective_heartbeat.txt']
+    paths: ['prospective*.py','test_prospective*.py','.github/workflows/prospective.yml','prospective_heartbeat.txt','prospective.html']
   workflow_dispatch:
 permissions:
   contents: write
@@ -17,6 +17,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           ref: shadow-v091
+          fetch-depth: 0
       - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
@@ -35,6 +36,10 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add prospective_state.json prospective_report.json
           git diff --cached --quiet || git commit -m "Persist experimental prospective observation"
-          git fetch origin shadow-v091
-          git rebase origin/shadow-v091
-          git push origin HEAD:shadow-v091
+          for attempt in 1 2 3 4 5; do
+            git fetch origin refs/heads/shadow-v091:refs/remotes/origin/shadow-v091
+            git rebase origin/shadow-v091 || { git rebase --abort; exit 1; }
+            if git push origin HEAD:shadow-v091; then exit 0; fi
+            sleep "$((attempt * 3))"
+          done
+          exit 1
