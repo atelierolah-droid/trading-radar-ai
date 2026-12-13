@@ -37,3 +37,10 @@ class CycleTests(unittest.TestCase):
         self.assertFalse(r["authorized"])
         self.assertEqual(r["books"]["Core"]["equity_eur"],8000.)
         self.assertEqual(r["books"]["Tactical"]["equity_eur"],2000.)
+
+    def test_calendar_weekend(self):
+        import pandas as pd
+        from prospective_run import completed_session
+        session,close=completed_session(pd.Timestamp("2026-12-13T23:20:00Z"))
+        self.assertEqual(str(session.date()),"2026-12-11")
+        self.assertEqual(close,pd.Timestamp("2026-12-11T21:00:00Z"))
