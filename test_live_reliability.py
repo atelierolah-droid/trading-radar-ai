@@ -20,3 +20,8 @@ class Reliability(unittest.TestCase):
             self.assertEqual(len(archive(p,{"run_id":"2"})),2)
     def test_unknown_time(self):
         self.assertIsNone(freshness(None,datetime.now(timezone.utc)))
+    def test_gold_stale(self):
+        a={"status":"ok","reference_price":100,"received":"2026-01-01T00:00:00Z","reference_age_seconds":901}
+        self.assertEqual(compare(a,a,"reference_price")["status"],"stale_or_unknown_reference")
+        a["reference_age_seconds"]=10
+        self.assertEqual(compare(a,a,"reference_price")["status"],"research_agreement")
