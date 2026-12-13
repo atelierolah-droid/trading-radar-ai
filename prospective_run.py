@@ -11,6 +11,7 @@ from prospective_dashboard import report
 from prospective import record
 from prospective_performance import performance
 from prospective_live import validate_frames
+from prospective_strategy_audit import strategy_audit
 from prospective_audit import audit,global_risk,synchronized_risk
 
 def completed_session(now):
@@ -65,6 +66,7 @@ def main():
     output['synchronized_risk']=synced
     output['performance']=performance(s,synced)
     output['live_validation']={'version':'0.9.4','quality':quality,'benchmark_initialized':bool(s.get('reference')),'virtual_fills':output['orders']['filled']}
+    output['strategy_audit']=strategy_audit(s)
     save_state(s)
     Path("prospective_report.json").write_text(json.dumps(output,allow_nan=False,indent=2))
 if __name__=="__main__": main()
