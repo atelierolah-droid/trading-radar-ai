@@ -12,6 +12,11 @@ class Optimization(unittest.TestCase):
         np.testing.assert_array_equal(signals["only_DFII10_0.5_weighted"],[1,0,-1])
         for k,v in signals.items():
             if k not in ("trend","NO TRADE"):self.assertEqual(v[1],0)
+    def test_object_flags(self):
+        g=pd.DataFrame({"trend":[1,1],"breakout":pd.Series([True,None],dtype=object),"pullback":pd.Series([None,True],dtype=object)})
+        m=pd.DataFrame({s+"_"+k:[-1.,-1.] for s in SERIES for k in ("value","change")})
+        r=pd.Series(["expansion_or_mixed","expansion_or_mixed"])
+        np.testing.assert_array_equal(build(g,m,r)["only_DFII10_0.5_adaptive"],[1,0])
     def test_choose(self):
         self.assertIsNone(choose([{"eligible":False,"score":100}]))
         self.assertEqual(choose([{"eligible":True,"score":1},{"eligible":False,"score":99}])["score"],1)
