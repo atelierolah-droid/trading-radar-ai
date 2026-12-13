@@ -15,7 +15,8 @@ def performance(s, synced):
             exit_cost+=o["qty"]*x["price"]*(1-(1-FEE)*(1-COST))
     realized=sum(x["pnl"] for e in s["journal"] for x in e.get("exits",[]))
     realized+=sum(e["pnl_eur"] for e in s["journal"] if e["event"]=="paper_exit")
-    history=[{"time":e["time"],"equity_eur":e["equity"]} for e in s["journal"] if e["event"]=="global_mark"]
+    points={e["time"]:e["equity"] for e in s["journal"] if e["event"]=="global_mark"}
+    history=[{"time":t,"equity_eur":points[t]} for t in sorted(points,key=timestamp)]
     ref=s.get("reference")
     core=s["books"]["Core"]
     comparable=bool(ref and core.get("last_mark") and ref.get("time")==core["last_mark"])
