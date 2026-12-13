@@ -43,3 +43,30 @@ class ProspectiveTests(unittest.TestCase):
         mark(self.s,"Core","2026-12-14T16:00:00+00:00",{}, {})
         self.assertTrue(self.s["books"]["Core"]["daily_block"])
         verify(self.s)
+
+    def tactical_position(self):
+        s=initial()
+        queue(s,"Tactical","GLD","2026-12-14T12:00:00+00:00",5,"BUY")
+        self.assertTrue(fill(s,s["orders"][0]["id"],"2026-12-14T14:30:00+00:00",100,{}))
+        return s
+
+    def test_tactical_target(self):
+        s=self.tactical_position()
+        mark(s,"Tactical","2026-12-14T15:00:00+00:00",{"GLD":115},{})
+        self.assertFalse(s["books"]["Tactical"]["positions"])
+        self.assertEqual(s["journal"][-1]["exits"][0]["price"],110)
+        self.assertEqual(s["journal"][-1]["exits"][0]["reason"],"target")
+        verify(s)
+
+    def test_tactical_timeout(self):
+        s=self.tactical_position()
+        mark(s,"Tactical","2026-12-17T14:30:00+00:00",{"GLD":100},{})
+        self.assertEqual(s["journal"][-1]["exits"][0]["reason"],"timeout")
+        verify(s)
+
+    def test_tactical_entry_risk(self):
+        s=self.tactical_position()
+        v=s["books"]["Tactical"]["positions"]["GLD"]
+        self.assertLessEqual(v["cost"]-v["qty"]*v["stop"]*.999*.999,10)
+        self.assertEqual(s["books"]["Core"]["cash"],8000)
+        verify(s)
