@@ -1,0 +1,14 @@
+{
+  "version": "0.8.1",
+  "mode": "paper_disabled",
+  "suspended": true,
+  "accounts": {
+    "Core": "8000",
+    "Tactical": "2000"
+  },
+  "positions": {},
+  "orders": [],
+  "marks": {},
+  "peak": "10000",
+  "history": []
+}

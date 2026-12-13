@@ -1,0 +1,17 @@
+{
+  "version": "0.8.1",
+  "mode": "paper_disabled",
+  "suspended": true,
+  "cash": {
+    "Core": "8000",
+    "Tactical": "2000"
+  },
+  "equity_eur": "10000",
+  "realized_eur": "0",
+  "unrealized_eur": "0",
+  "fees_eur": "0",
+  "drawdown_pct": "0",
+  "positions": {},
+  "orders": [],
+  "history": []
+}
