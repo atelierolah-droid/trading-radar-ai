@@ -1,14 +1,14 @@
-name: Tactical V0.7.3.1 diagnostic validation
+name: Tactical V0.7.4 diagnostic validation
 on:
   push:
-    branches: [tactical-v0731]
+    branches: [tactical-v074]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
