@@ -2,6 +2,7 @@ import json
 import pandas as pd
 from tactical import STORE,ASSETS,prepare,simulate,benchmark,RULES
 from tactical_research import research
+from tactical_lab import lab
 from tactical_filter_lab import variant,diagnostics
 from tactical_compare import compare
 
@@ -26,4 +27,4 @@ experiment=research(variant(frames),start,end)
 filters=diagnostics(frames,start,end)
 result=compare(frames,fx,start,{"folds":folds},experiment)
 assert len(result["folds"])==len(filters["folds"])==4
-print(json.dumps({"assets":list(frames),"bars":{s:len(f) for s,f in frames.items()},"comparison":result,"experimental":experiment,"filters":filters},allow_nan=False))
+print(json.dumps({"assets":list(frames),"bars":{s:len(f) for s,f in frames.items()},"comparison":result,"optimization_lab":lab(frames,start,end),"experimental":experiment,"filters":filters},allow_nan=False))
