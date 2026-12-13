@@ -26,3 +26,18 @@ def audit(s):
         if b["cash"]<0: raise ValueError("negative cash")
         results[name]={"expected_cash":expected,"actual_cash":b["cash"],"difference":b["cash"]-expected}
     return results
+
+def global_risk(s):
+    verify(s)
+    if set(s["books"])!={"Core","Tactical"}: raise ValueError("unexpected books")
+    total=0.
+    exposure=0.
+    for name,b in s["books"].items():
+        if b["initial"]!={"Core":8000.,"Tactical":2000.}[name]: raise ValueError("capital allocation")
+        if not math.isfinite(b["cash"]) or b["cash"]<0: raise ValueError("invalid cash")
+        for a,v in b["positions"].items():
+            if not all(math.isfinite(v[k]) and v[k]>0 for k in ("qty","entry","stop","cost")): raise ValueError("invalid position")
+            exposure+=v["qty"]*v["entry"]
+        total+=b.get("last_equity",b["initial"])
+    return {"equity_eur":total,"entry_notional_eur":exposure,"authorized":False,
+            "scope":"Structural audit; current exposure and synchronized global drawdown require fresh marks."}
