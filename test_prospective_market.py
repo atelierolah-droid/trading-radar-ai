@@ -38,3 +38,14 @@ class LiveQualityTests(unittest.TestCase):
         clean,d=validate_frames({"GLD":f},"2026-12-14T15:00:00+00:00")
         self.assertNotIn("GLD",clean)
         self.assertEqual(d["GLD"]["status"],"invalid")
+
+
+class StrategyChronologyTests(unittest.TestCase):
+    def test_fill_audit(self):
+        from prospective_strategy_audit import strategy_audit
+        s=initial()
+        queue(s,"Core","GLD","2026-12-14T12:00:00+00:00",5,"BUY")
+        self.assertFalse(fill(s,s["orders"][0]["id"],"2026-12-14T11:45:00+00:00",100,{}))
+        self.assertEqual(strategy_audit(s)["audited_fills"],0)
+        self.assertTrue(fill(s,s["orders"][0]["id"],"2026-12-14T14:30:00+00:00",100,{}))
+        self.assertEqual(strategy_audit(s)["audited_fills"],1)
