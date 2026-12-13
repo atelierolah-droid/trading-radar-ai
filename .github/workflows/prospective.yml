@@ -1,0 +1,19 @@
+name: Prospective V0.9.1
+on:
+  push:
+    branches: [shadow-v091]
+    paths: ['prospective.py','test_prospective.py','.github/workflows/prospective.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validation:
+    if: github.ref == 'refs/heads/shadow-v091'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt exchange-calendars==4.11.3
+      - run: python -m unittest -v test_prospective test_shadow
