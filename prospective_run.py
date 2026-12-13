@@ -19,8 +19,8 @@ def main():
         try: frames[a]=tactical.prepare(tactical.bars(a),fx)
         except Exception as e: errors[a]=type(e).__name__
     daily=load()
-    cal=xc.get_calendar("XNYS")
     now=pd.Timestamp.now(tz="UTC")
+    cal=xc.get_calendar("XNYS",start=(now-pd.Timedelta(days=30)).date().isoformat(),end=(now+pd.Timedelta(days=30)).date().isoformat())
     sessions=cal.sessions_in_range((now-pd.Timedelta(days=14)).date(),now.date())
     completed=[x for x in sessions if cal.session_close(x)<now]
     if not completed: raise ValueError("no completed session")
