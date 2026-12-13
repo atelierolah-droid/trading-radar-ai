@@ -28,8 +28,8 @@
     "filled": 0,
     "expired": 0
   },
-  "observations": 16,
-  "journal_hash": "3834778878cf887cdeb7b2c4680da71451f992e99dbb27edb4bba1059f70cfd7",
+  "observations": 17,
+  "journal_hash": "d01d5095336217f1cec6c299784ef10831ddacea7e490ad3e10df592df3c378d",
   "limitations": "Experimental paper simulation; no real orders. Equity reflects last completed mark.",
   "accounting_audit": {
     "Core": {
@@ -51,7 +51,7 @@
   },
   "synchronized_risk": {
     "status": "ok",
-    "time": "2026-12-13T23:39:42.396019+00:00",
+    "time": "2026-12-13T23:41:41.768752+00:00",
     "equity_eur": 10000.0,
     "exposure_eur": 0.0,
     "exposure_pct": 0.0,
@@ -78,19 +78,7 @@
         "equity_eur": 10000.0
       },
       {
-        "time": "2026-12-13T23:29:22.210737+00:00",
-        "equity_eur": 10000.0
-      },
-      {
         "time": "2026-12-13T23:32:59.978087+00:00",
-        "equity_eur": 10000.0
-      },
-      {
-        "time": "2026-12-13T23:32:59.978087+00:00",
-        "equity_eur": 10000.0
-      },
-      {
-        "time": "2026-12-13T23:33:40.337376+00:00",
         "equity_eur": 10000.0
       },
       {
@@ -102,19 +90,7 @@
         "equity_eur": 10000.0
       },
       {
-        "time": "2026-12-13T23:35:01.199665+00:00",
-        "equity_eur": 10000.0
-      },
-      {
         "time": "2026-12-13T23:36:27.541875+00:00",
-        "equity_eur": 10000.0
-      },
-      {
-        "time": "2026-12-13T23:36:27.541875+00:00",
-        "equity_eur": 10000.0
-      },
-      {
-        "time": "2026-12-13T23:37:13.963235+00:00",
         "equity_eur": 10000.0
       },
       {
@@ -126,14 +102,6 @@
         "equity_eur": 10000.0
       },
       {
-        "time": "2026-12-13T23:38:11.909223+00:00",
-        "equity_eur": 10000.0
-      },
-      {
-        "time": "2026-12-13T23:38:56.491597+00:00",
-        "equity_eur": 10000.0
-      },
-      {
         "time": "2026-12-13T23:38:56.491597+00:00",
         "equity_eur": 10000.0
       },
@@ -142,7 +110,7 @@
         "equity_eur": 10000.0
       },
       {
-        "time": "2026-12-13T23:39:42.396019+00:00",
+        "time": "2026-12-13T23:41:41.768752+00:00",
         "equity_eur": 10000.0
       }
     ],
