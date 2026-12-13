@@ -28,8 +28,8 @@
     "filled": 0,
     "expired": 0
   },
-  "observations": 3,
-  "journal_hash": "21355497ffcfa6211505cad73ef6ad57541892fa2861eba60878bfbde46ca6a5",
+  "observations": 4,
+  "journal_hash": "4bfb5f754d4e7ec0aac5cec33dba2cc68cd5ea9e7fcc125acfa2e7cf65a76a54",
   "limitations": "Experimental paper simulation; no real orders. Equity reflects last completed mark.",
   "accounting_audit": {
     "Core": {

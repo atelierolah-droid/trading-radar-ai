@@ -158,6 +158,22 @@
       "previous": "1d0c6b655a292bc3d466fb6ecaca02ad0f005e5345bdd9a63ea117e9e702a4ab",
       "state_hash": "44a288603f00f467c0c4a505e2e5b1ad3786fdb694c61743d9076be2d83947b8",
       "hash": "21355497ffcfa6211505cad73ef6ad57541892fa2861eba60878bfbde46ca6a5"
+    },
+    {
+      "event": "signal_cycle",
+      "time": "2026-12-13T23:26:11.657395+00:00",
+      "previous": "21355497ffcfa6211505cad73ef6ad57541892fa2861eba60878bfbde46ca6a5",
+      "state_hash": "44a288603f00f467c0c4a505e2e5b1ad3786fdb694c61743d9076be2d83947b8",
+      "hash": "b0741da0de3e208b7f543a94f284f68c265005160253f2d6759da737e2d7d70c"
+    },
+    {
+      "event": "provider_diagnostic",
+      "time": "2026-12-13T23:26:11.657395+00:00",
+      "errors": {},
+      "tactical_status": "ok",
+      "previous": "b0741da0de3e208b7f543a94f284f68c265005160253f2d6759da737e2d7d70c",
+      "state_hash": "44a288603f00f467c0c4a505e2e5b1ad3786fdb694c61743d9076be2d83947b8",
+      "hash": "4bfb5f754d4e7ec0aac5cec33dba2cc68cd5ea9e7fcc125acfa2e7cf65a76a54"
     }
   ]
 }
