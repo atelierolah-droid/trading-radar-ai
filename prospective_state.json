@@ -206,6 +206,40 @@
       "previous": "2b5596f3bb4431ef7f251ca7dec3e341de6e063db62195cff7965ad480b76d80",
       "state_hash": "44a288603f00f467c0c4a505e2e5b1ad3786fdb694c61743d9076be2d83947b8",
       "hash": "25090469ab061c5c198bc2ce2e7265c97b9533803de00c1e110a112648123f20"
+    },
+    {
+      "event": "signal_cycle",
+      "time": "2026-12-13T23:28:45.055108+00:00",
+      "previous": "25090469ab061c5c198bc2ce2e7265c97b9533803de00c1e110a112648123f20",
+      "state_hash": "44a288603f00f467c0c4a505e2e5b1ad3786fdb694c61743d9076be2d83947b8",
+      "hash": "34bf358f3dddd342dc54cefef10a5dfd22ca8a1a9189648513ad8ecf3d286a00"
+    },
+    {
+      "event": "provider_diagnostic",
+      "time": "2026-12-13T23:28:45.055108+00:00",
+      "errors": {},
+      "tactical_status": "ok",
+      "previous": "34bf358f3dddd342dc54cefef10a5dfd22ca8a1a9189648513ad8ecf3d286a00",
+      "state_hash": "44a288603f00f467c0c4a505e2e5b1ad3786fdb694c61743d9076be2d83947b8",
+      "hash": "0c5b1aa315b7c723e10eef16deb88cbbc602add1237250a0230715ca043e3c20"
+    },
+    {
+      "event": "global_mark",
+      "time": "2026-12-13T23:28:45.055108+00:00",
+      "equity": 10000.0,
+      "previous": "0c5b1aa315b7c723e10eef16deb88cbbc602add1237250a0230715ca043e3c20",
+      "state_hash": "d7b29ecacf3be330283895441d31350cf2127ffc02f241e5f1b4bded2862d486",
+      "hash": "8384aab461b5dccb452ab175b290467e222872100a94543b81b1dd5fae6e8330"
     }
-  ]
+  ],
+  "global_mark": {
+    "status": "ok",
+    "time": "2026-12-13T23:28:45.055108+00:00",
+    "equity_eur": 10000.0,
+    "exposure_eur": 0.0,
+    "exposure_pct": 0.0,
+    "peak": 10000.0,
+    "drawdown_pct": 0.0,
+    "halted": false
+  }
 }
