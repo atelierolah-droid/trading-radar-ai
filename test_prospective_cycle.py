@@ -1,0 +1,27 @@
+import unittest
+import tempfile
+from pathlib import Path
+from prospective import initial,record,verify
+from prospective_cycle import net_reference,load_state,save_state
+from prospective_signals import tactical_signals
+from adaptive_multi import ASSETS
+
+class CycleTests(unittest.TestCase):
+    def test_reference(self):
+        s=initial()
+        record(s,dict(event="signal_cycle",time="2026-12-14T12:00:00+00:00"))
+        prices={a:100. for a in ASSETS}
+        self.assertIsNone(net_reference(s,"2026-12-14T12:00:00+00:00",prices))
+        eq=net_reference(s,"2026-12-14T14:30:00+00:00",prices)
+        self.assertLess(eq,8000.)
+        self.assertGreater(eq,7990.)
+        verify(s)
+    def test_persistence(self):
+        s=initial()
+        record(s,dict(event="signal_cycle",time="2026-12-14T12:00:00+00:00"))
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/"state.json"
+            save_state(s,p)
+            self.assertEqual(load_state(p),s)
+    def test_no_trade(self):
+        self.assertEqual(tactical_signals({"status":"ok","selected":"NO TRADE"},{},"2026-12-14T12:00:00+00:00"),[])
