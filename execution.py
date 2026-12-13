@@ -72,8 +72,6 @@ def transact(path,order,q,*,authorized=False,observations=None,history=None,regi
         if event["decision"]!="PASS": raise ValueError("NO TRADE: quality gate")
         fill=model(order,event["selected"])
         if fill is None: return None
-        if returns is None: raise ValueError("risk history required")
-        preflight(s,fill,returns)
         if returns is None: raise ValueError("NO TRADE: risk history unavailable")
         preflight(s,fill,returns)
         s=apply(s,fill,authorized=True);save(path,s);return s
