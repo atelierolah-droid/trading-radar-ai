@@ -44,13 +44,13 @@ def queue(s, book, asset, issued, distance, signal):
     key=digest([book,asset,issued,signal])
     if any(o["id"]==key or (o["book"]==book and o["asset"]==asset and o["status"]=="pending") for o in s["orders"]): return
     s["orders"].append(dict(id=key,book=book,asset=asset,issued=issued,distance=distance,status="pending"))
-    record(s,dict(event="queued",id=key,issued=issued))
+    record(s,dict(event="queued",id=key,issued=issued,book=book,asset=asset))
 
 def fill(s, order_id, bar_time, price, marks):
     verify(s)
     o=next(x for x in s["orders"] if x["id"]==order_id)
     if o["status"]!="pending": return False
-    if timestamp(bar_time)<=timestamp(o["issued"]): return False
+    if timestamp(bar_time)<=timestamp(o["issued"]) or (timestamp(bar_time)-timestamp(o["issued"])).total_seconds()>24*3600: return False
     if s["books"][o["book"]].get("last_mark") and timestamp(bar_time)<=timestamp(s["books"][o["book"]]["last_mark"]): return False
     if not math.isfinite(price) or price<=0: raise ValueError("invalid price")
     b=s["books"][o["book"]]
