@@ -41,3 +41,36 @@ def global_risk(s):
         total+=b.get("last_equity",b["initial"])
     return {"equity_eur":total,"entry_notional_eur":exposure,"authorized":False,
             "scope":"Structural audit; current exposure and synchronized global drawdown require fresh marks."}
+
+def synchronized_risk(s, frames, now):
+    import pandas as pd
+    from prospective import record,timestamp
+    verify(s)
+    end=pd.Timestamp(timestamp(now))
+    assets={a for b in s["books"].values() for a in b["positions"]}
+    common=None
+    for a in assets:
+        if a not in frames: return {"status":"unavailable","reason":"missing asset"}
+        idx=frames[a].index
+        idx=idx[idx+pd.Timedelta(minutes=30)<=end]
+        common=idx if common is None else common.intersection(idx)
+    if assets and (common.empty or end-common.max()>pd.Timedelta(minutes=60)):
+        return {"status":"unavailable","reason":"no fresh synchronized marks"}
+    t=common.max() if assets else end
+    exposure=0.
+    cash=sum(b["cash"] for b in s["books"].values())
+    for b in s["books"].values():
+        for a,v in b["positions"].items():
+            row=frames[a].loc[t]
+            price=float(row.Close/row.fx)
+            if not math.isfinite(price) or price<=0: return {"status":"unavailable","reason":"invalid mark"}
+            exposure+=v["qty"]*price
+    equity=cash+exposure*(1-FEE)*(1-COST)
+    prior=s.get("global_mark",{})
+    peak=max(10000.,prior.get("peak",10000.),equity)
+    result={"status":"ok","time":t.isoformat(),"equity_eur":equity,"exposure_eur":exposure,
+            "exposure_pct":100*exposure/equity if equity>0 else None,"peak":peak,
+            "drawdown_pct":100*(1-equity/peak)}
+    s["global_mark"]=result
+    record(s,dict(event="global_mark",time=t.isoformat(),equity=equity))
+    return result
