@@ -1,13 +1,16 @@
-name: Macro V0.6.5.1 Validation
+name: Macro V0.6.5.2 Validation
 on:
   push:
-    branches: [macro-v064]
+    branches: [macro-v0652]
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: fred-macro-validation
+  cancel-in-progress: false
 jobs:
   validate:
-    if: github.ref == 'refs/heads/macro-v064'
+    if: github.ref == 'refs/heads/macro-v0652'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -18,9 +21,19 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python -m py_compile macro_regime.py macro_risk.py
       - run: python -m unittest -v test_macro_regime
+      - uses: actions/cache/restore@v4
+        with:
+          path: .fred_cache
+          key: fred-v0652-${{ github.run_id }}
+          restore-keys: fred-v0652-
       - run: python macro_regime.py
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: .fred_cache
+          key: fred-v0652-${{ github.run_id }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
