@@ -9,6 +9,7 @@ from prospective_cycle import load_state,save_state,cycle,net_reference
 from prospective_market import execute
 from prospective_dashboard import report
 from prospective import record
+from prospective_performance import performance
 from prospective_audit import audit,global_risk,synchronized_risk
 
 def completed_session(now):
@@ -60,6 +61,7 @@ def main():
     output['accounting_audit']=reconciliation
     output['global_risk_audit']=global_risk(s)
     output['synchronized_risk']=synced
+    output['performance']=performance(s,synced)
     save_state(s)
     Path("prospective_report.json").write_text(json.dumps(output,allow_nan=False,indent=2))
 if __name__=="__main__": main()
