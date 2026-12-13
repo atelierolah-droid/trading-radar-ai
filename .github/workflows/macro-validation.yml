@@ -1,7 +1,7 @@
-name: Macro V0.6.5.2 Validation
+name: Macro V0.6.6 Validation
 on:
   push:
-    branches: [macro-v0652]
+    branches: [macro-v066]
   workflow_dispatch:
 permissions:
   contents: read
@@ -10,17 +10,17 @@ concurrency:
   cancel-in-progress: false
 jobs:
   validate:
-    if: github.ref == 'refs/heads/macro-v0652'
+    if: github.ref == 'refs/heads/macro-v066'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - run: pip install -r requirements.txt
-      - run: python -m py_compile macro_regime.py macro_risk.py
-      - run: python -m unittest -v test_macro_regime
+      - run: python -m py_compile macro_regime.py macro_risk.py macro_optimization.py
+      - run: python -m unittest -v test_macro_regime test_macro_optimization
       - uses: actions/cache/restore@v4
         with:
           path: .fred_cache
