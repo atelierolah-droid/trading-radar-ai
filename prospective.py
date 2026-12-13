@@ -95,17 +95,19 @@ def mark(s, book, bar_time, marks, distances):
     daily=b.get("daily_block",False) or eq<=.98*b["day_start_equity"] or (book=="Tactical" and eq<=b["day_start_equity"]-40)
     b["daily_block"]=daily
     exits=[]
+    g=s.get("global_mark",{})
+    global_exit=g.get("halted",False) and (not g.get("halt_time") or t>timestamp(g["halt_time"]))
     for a,v in list(b["positions"].items()):
         entry=next(o for o in reversed(s["orders"]) if o["book"]==book and o["asset"]==a and o["status"]=="filled")
         if t<=timestamp(entry["bar_time"]): raise ValueError("mark precedes entry")
         p=marks[a]
         timeout=book=="Tactical" and (t-timestamp(entry["bar_time"])).total_seconds()>=72*3600
         target=book=="Tactical" and p>=v["entry"]+2*entry["distance"]
-        if target and not (s.get("global_mark",{}).get("halted") or b["halted"] or daily or timeout): p=v["entry"]+2*entry["distance"]
-        if s.get("global_mark",{}).get("halted") or b["halted"] or daily or p<=v["stop"] or timeout or target:
+        if target and not (global_exit or b["halted"] or daily or timeout): p=v["entry"]+2*entry["distance"]
+        if global_exit or b["halted"] or daily or p<=v["stop"] or timeout or target:
             proceeds=v["qty"]*p*(1-COST)*(1-FEE)
             b["cash"]+=proceeds
-            exits.append(dict(asset=a,price=p,pnl=proceeds-v["cost"],reason="global_risk" if s.get("global_mark",{}).get("halted") else "risk" if b["halted"] or daily else "timeout" if timeout else "target" if target else "stop"))
+            exits.append(dict(asset=a,price=p,pnl=proceeds-v["cost"],reason="global_risk" if global_exit else "risk" if b["halted"] or daily else "timeout" if timeout else "target" if target else "stop"))
             del b["positions"][a]
         elif a in distances and math.isfinite(distances[a]) and distances[a]>0:
             v["stop"]=max(v["stop"],p-distances[a])
