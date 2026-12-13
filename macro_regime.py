@@ -229,6 +229,6 @@ if __name__=="__main__":
     except Exception as e:
         print("Macro validation failed:",type(e).__name__)
         result={"status":"unavailable","error":type(e).__name__}
-    result.update(version="0.6.6",run_id=os.getenv("GITHUB_RUN_ID"),source_sha=os.getenv("GITHUB_SHA"),economic_radar=economic_snapshot())
+    result.update(version="0.6.6.1",run_id=os.getenv("GITHUB_RUN_ID"),source_sha=os.getenv("GITHUB_SHA"),economic_radar=economic_snapshot())
     Path("macro_validation.json").write_text(json.dumps(result,indent=2,allow_nan=False))
     if result["status"]!="ok": raise SystemExit(1)
