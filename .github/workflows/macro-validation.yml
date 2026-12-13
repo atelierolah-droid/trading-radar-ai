@@ -1,7 +1,7 @@
-name: Macro V0.6.6.1 Validation
+name: Profitability V0.8.7 Validation
 on:
   push:
-    branches: [macro-v0661]
+    branches: [profitability-v087]
   workflow_dispatch:
 permissions:
   contents: read
@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   validate:
-    if: github.ref == 'refs/heads/macro-v0661'
+    if: github.ref == 'refs/heads/profitability-v087'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -20,7 +20,7 @@ jobs:
           python-version: '3.11'
       - run: pip install -r requirements.txt
       - run: python -m py_compile macro_regime.py macro_risk.py macro_optimization.py
-      - run: python -m unittest -v test_macro_regime test_macro_optimization
+      - run: python -m unittest -v test_macro_regime test_macro_optimization test_profitability
       - uses: actions/cache/restore@v4
         with:
           path: .fred_cache
@@ -37,6 +37,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: macro-validation-report
+          name: profitability-validation-report
           path: macro_validation.json
           if-no-files-found: error
