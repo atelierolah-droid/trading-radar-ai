@@ -59,7 +59,7 @@ def fill(s, order_id, bar_time, price, marks):
     values=[v["qty"]*marks[a] for a,v in b["positions"].items()]
     if any(not math.isfinite(v) or v<=0 for v in values): raise ValueError("invalid marks")
     exposure=sum(values); equity=b["cash"]+exposure
-    if equity<=.9*b["peak"]: return False
+    if equity<=.9*b["peak"] or (o["book"]=="Tactical" and (equity<=b["peak"]-200 or len(b["positions"])>=3)): return False
     if not 0<o["distance"]<price: return False
     friction=FEE+COST+FEE*COST
     n=min((.2*equity-exposure)/(1+.2*friction),.1*equity/(1+.1*friction),
@@ -85,23 +85,26 @@ def mark(s, book, bar_time, marks, distances):
     eq=net()
     prior=b.get("last_equity",b["initial"])
     b["peak"]=max(b["peak"],eq)
-    b["halted"]=b["halted"] or eq<=.9*b["peak"]
+    b["halted"]=b["halted"] or eq<=.9*b["peak"] or (book=="Tactical" and eq<=b["peak"]-200)
     day=t.date().isoformat()
     if b.get("risk_day")!=day:
         b["risk_day"]=day
         b["day_start_equity"]=prior
         b["daily_block"]=False
-    daily=b.get("daily_block",False) or eq<=.98*b["day_start_equity"]
+    daily=b.get("daily_block",False) or eq<=.98*b["day_start_equity"] or (book=="Tactical" and eq<=b["day_start_equity"]-40)
     b["daily_block"]=daily
     exits=[]
     for a,v in list(b["positions"].items()):
         entry=next(o for o in reversed(s["orders"]) if o["book"]==book and o["asset"]==a and o["status"]=="filled")
         if t<=timestamp(entry["bar_time"]): raise ValueError("mark precedes entry")
         p=marks[a]
-        if b["halted"] or daily or p<=v["stop"]:
+        timeout=book=="Tactical" and (t-timestamp(entry["bar_time"])).total_seconds()>=72*3600
+        target=book=="Tactical" and p>=v["entry"]+2*entry["distance"]
+        if target and not (b["halted"] or daily or timeout): p=v["entry"]+2*entry["distance"]
+        if b["halted"] or daily or p<=v["stop"] or timeout or target:
             proceeds=v["qty"]*p*(1-COST)*(1-FEE)
             b["cash"]+=proceeds
-            exits.append(dict(asset=a,price=p,pnl=proceeds-v["cost"],reason="risk" if b["halted"] or daily else "stop"))
+            exits.append(dict(asset=a,price=p,pnl=proceeds-v["cost"],reason="risk" if b["halted"] or daily else "timeout" if timeout else "target" if target else "stop"))
             del b["positions"][a]
         elif a in distances and math.isfinite(distances[a]) and distances[a]>0:
             v["stop"]=max(v["stop"],p-distances[a])
