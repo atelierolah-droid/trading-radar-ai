@@ -1,0 +1,26 @@
+name: Adaptive Multi Asset V0.8.7.1
+on:
+  push:
+    branches: [profitability-v0871]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/profitability-v0871'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - run: python -m unittest -v test_adaptive_multi
+      - run: python adaptive_multi.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: adaptive-multi-report
+          path: adaptive_multi_report.json
+          if-no-files-found: error
