@@ -1,0 +1,1 @@
+fetch("e2e_report.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>document.getElementById("report").textContent=JSON.stringify(d,null,2)).catch(()=>document.getElementById("report").textContent="Validation report unavailable — NO TRADE");
