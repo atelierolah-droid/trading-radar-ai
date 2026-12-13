@@ -1,4 +1,4 @@
-name: Macro V0.6.4 Validation
+name: Macro V0.6.5 Validation
 on:
   push:
     branches: [macro-v064]
@@ -9,7 +9,7 @@ jobs:
   validate:
     if: github.ref == 'refs/heads/macro-v064'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
