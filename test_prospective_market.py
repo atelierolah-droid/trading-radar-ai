@@ -19,3 +19,22 @@ class MarketTests(unittest.TestCase):
         execute(s,{"GLD":f},"2026-12-14T15:45:00+00:00")
         self.assertEqual(len(s["journal"]),n)
         verify(s)
+
+
+class LiveQualityTests(unittest.TestCase):
+    def test_completed_and_invalid(self):
+        from prospective_live import validate_frames
+        idx=pd.to_datetime(["2026-12-14T14:00Z","2026-12-14T14:15Z","2026-12-14T14:45Z"])
+        f=pd.DataFrame({"Open":[100,100,100],"High":[101,99,101],"Low":[99,98,99],"Close":[100,100,100],"fx":[1,1,1]},index=idx)
+        clean,d=validate_frames({"GLD":f},"2026-12-14T15:00:00+00:00")
+        self.assertEqual(len(clean["GLD"]),1)
+        self.assertEqual(d["GLD"]["invalid"],1)
+        self.assertEqual(d["GLD"]["status"],"stale_or_invalid")
+
+    def test_duplicate_and_naive_rejected(self):
+        from prospective_live import validate_frames
+        idx=pd.to_datetime(["2026-12-14T14:00Z","2026-12-14T14:00Z"])
+        f=pd.DataFrame(index=idx)
+        clean,d=validate_frames({"GLD":f},"2026-12-14T15:00:00+00:00")
+        self.assertNotIn("GLD",clean)
+        self.assertEqual(d["GLD"]["status"],"invalid")
