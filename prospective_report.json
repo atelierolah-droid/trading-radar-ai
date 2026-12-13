@@ -28,7 +28,7 @@
     "filled": 0,
     "expired": 0
   },
-  "observations": 1,
-  "journal_hash": "93868de9c4f33d8b612a0ad7f826b99c44c7fa420c3cb0fd98481f8a4e294ac9",
+  "observations": 2,
+  "journal_hash": "de9bc80d00c09dabe9bc238a243e9c2ccd09f25179ba5dfb469d8f6065b9bb6a",
   "limitations": "Experimental paper simulation; no real orders. Equity reflects last completed mark."
 }
