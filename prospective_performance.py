@@ -19,11 +19,12 @@ def performance(s, synced):
     history=[{"time":t,"equity_eur":points[t]} for t in sorted(points,key=timestamp)]
     ref=s.get("reference")
     core=s["books"]["Core"]
-    comparable=bool(ref and core.get("last_mark") and ref.get("time")==core["last_mark"])
+    comparable=bool(ref and (not core["positions"] or ref.get("time")==core.get("last_mark")))
+    core_equity=core["cash"] if not core["positions"] else core.get("last_equity")
     return {"status":synced["status"],"net_return_pct":100*(synced["equity_eur"]/10000-1) if synced["status"]=="ok" else None,
             "drawdown_pct":synced.get("drawdown_pct"),"entry_cost_eur":entry_cost,
             "exit_cost_eur":exit_cost,"total_cost_eur":entry_cost+exit_cost,"realized_pnl_eur":realized,"fills":len(fills),"history":history,
             "reference_history":[{"time":e["time"],"equity_eur":e["equity"]} for e in s["journal"] if e["event"]=="reference_mark"],
             "reference_return_pct":100*(ref["equity"]/8000-1) if ref else None,
-            "core_excess_return_pct":100*(core["last_equity"]-ref["equity"])/8000 if comparable else None,
+            "core_excess_return_pct":100*(core_equity-ref["equity"])/8000 if comparable else None,
             "comparison_status":"same_timestamp" if comparable else "unavailable"}
