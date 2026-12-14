@@ -28,8 +28,8 @@
     "filled": 0,
     "expired": 0
   },
-  "observations": 33,
-  "journal_hash": "20151fd1f43569010346e853f4bca57ac857bc4d0ac9587565847cb96b928a42",
+  "observations": 34,
+  "journal_hash": "9dbbc23c133d8bb983352e916255fe529e4fe3c094389d08d8ce138db5aa52d1",
   "limitations": "Experimental paper simulation; no real orders. Equity reflects last completed mark.",
   "accounting_audit": {
     "Core": {
@@ -51,7 +51,7 @@
   },
   "synchronized_risk": {
     "status": "ok",
-    "time": "2026-12-14T00:26:24.031665+00:00",
+    "time": "2026-12-14T00:39:40.658765+00:00",
     "equity_eur": 10000.0,
     "exposure_eur": 0.0,
     "exposure_pct": 0.0,
@@ -176,6 +176,10 @@
       {
         "time": "2026-12-14T00:26:24.031665+00:00",
         "equity_eur": 10000.0
+      },
+      {
+        "time": "2026-12-14T00:39:40.658765+00:00",
+        "equity_eur": 10000.0
       }
     ],
     "reference_history": [],
@@ -277,14 +281,14 @@
         "latest": "2026-12-11T20:45:00+00:00"
       },
       "BTC-USD": {
-        "status": "stale_or_invalid",
-        "completed": 6714,
+        "status": "fresh",
+        "completed": 6715,
         "invalid": 0,
         "invalid_fx": 0,
         "fx_missing_first": null,
         "fx_missing_last": null,
         "invalid_ohlc": 0,
-        "latest": "2026-12-13T22:15:00+00:00"
+        "latest": "2026-12-14T00:00:00+00:00"
       }
     },
     "benchmark_initialized": false,
@@ -304,7 +308,6 @@
     "invalid": [],
     "stale": [
       "AAPL",
-      "BTC-USD",
       "GLD",
       "MSFT",
       "NVDA",
