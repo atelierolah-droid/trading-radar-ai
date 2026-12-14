@@ -49,3 +49,28 @@ class StrategyChronologyTests(unittest.TestCase):
         self.assertEqual(strategy_audit(s)["audited_fills"],0)
         self.assertTrue(fill(s,s["orders"][0]["id"],"2026-12-14T14:30:00+00:00",100,{}))
         self.assertEqual(strategy_audit(s)["audited_fills"],1)
+
+
+class ReliabilityTests(unittest.TestCase):
+    def test_retry_recovery(self):
+        from prospective_reliability import retry
+        calls=[]
+        def provider():
+            calls.append(1)
+            if len(calls)<3: raise TimeoutError()
+            return 42
+        self.assertEqual(retry(provider,pause=lambda _:None),42)
+        self.assertEqual(len(calls),3)
+
+    def test_retry_exhausted(self):
+        from prospective_reliability import retry,health
+        def provider(): raise TimeoutError()
+        with self.assertRaises(TimeoutError): retry(provider,pause=lambda _:None)
+        self.assertEqual(health({},{"GLD":"TimeoutError"},["GLD"])["status"],"degraded")
+
+    def test_fx_diagnostic(self):
+        from prospective_live import validate_frames
+        f=pd.DataFrame({"Open":[100],"High":[101],"Low":[99],"Close":[100],"fx":[float("nan")]},index=pd.to_datetime(["2026-12-14T14:15Z"]))
+        _,d=validate_frames({"GLD":f},"2026-12-14T15:00:00+00:00")
+        self.assertEqual(d["GLD"]["invalid_fx"],1)
+        self.assertEqual(d["GLD"]["invalid_ohlc"],0)
