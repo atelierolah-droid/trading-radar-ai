@@ -28,8 +28,8 @@
     "filled": 0,
     "expired": 0
   },
-  "observations": 23,
-  "journal_hash": "b6d7d253dfc8fdd63ec3f025df091cf3b403bfa85ab30165c780b8953b3b3f8e",
+  "observations": 24,
+  "journal_hash": "660282d1f36ad9e1cbccedc40e8bbe5f29a16c5f0072c0bf10f23e61f386f4cd",
   "limitations": "Experimental paper simulation; no real orders. Equity reflects last completed mark.",
   "accounting_audit": {
     "Core": {
@@ -51,7 +51,7 @@
   },
   "synchronized_risk": {
     "status": "ok",
-    "time": "2026-12-13T23:59:18.294339+00:00",
+    "time": "2026-12-14T00:01:24.217631+00:00",
     "equity_eur": 10000.0,
     "exposure_eur": 0.0,
     "exposure_pct": 0.0,
@@ -136,6 +136,10 @@
       {
         "time": "2026-12-13T23:59:18.294339+00:00",
         "equity_eur": 10000.0
+      },
+      {
+        "time": "2026-12-14T00:01:24.217631+00:00",
+        "equity_eur": 10000.0
       }
     ],
     "reference_history": [],
@@ -150,61 +154,81 @@
         "status": "stale_or_invalid",
         "completed": 1730,
         "invalid": 52,
+        "invalid_fx": 52,
+        "invalid_ohlc": 0,
         "latest": "2026-12-11T20:45:00+00:00"
       },
       "SLV": {
         "status": "stale_or_invalid",
         "completed": 1730,
         "invalid": 52,
+        "invalid_fx": 52,
+        "invalid_ohlc": 0,
         "latest": "2026-12-11T20:45:00+00:00"
       },
       "SPY": {
         "status": "stale_or_invalid",
         "completed": 1730,
         "invalid": 52,
+        "invalid_fx": 52,
+        "invalid_ohlc": 0,
         "latest": "2026-12-11T20:45:00+00:00"
       },
       "QQQ": {
         "status": "stale_or_invalid",
         "completed": 1730,
         "invalid": 52,
+        "invalid_fx": 52,
+        "invalid_ohlc": 0,
         "latest": "2026-12-11T20:45:00+00:00"
       },
       "NVDA": {
         "status": "stale_or_invalid",
         "completed": 1730,
         "invalid": 52,
+        "invalid_fx": 52,
+        "invalid_ohlc": 0,
         "latest": "2026-12-11T20:45:00+00:00"
       },
       "TSLA": {
         "status": "stale_or_invalid",
         "completed": 1730,
         "invalid": 52,
+        "invalid_fx": 52,
+        "invalid_ohlc": 0,
         "latest": "2026-12-11T20:45:00+00:00"
       },
       "MSFT": {
         "status": "stale_or_invalid",
         "completed": 1730,
         "invalid": 52,
+        "invalid_fx": 52,
+        "invalid_ohlc": 0,
         "latest": "2026-12-11T20:45:00+00:00"
       },
       "AAPL": {
         "status": "stale_or_invalid",
         "completed": 1730,
         "invalid": 52,
+        "invalid_fx": 52,
+        "invalid_ohlc": 0,
         "latest": "2026-12-11T20:45:00+00:00"
       },
       "USO": {
         "status": "stale_or_invalid",
         "completed": 1730,
         "invalid": 52,
+        "invalid_fx": 52,
+        "invalid_ohlc": 0,
         "latest": "2026-12-11T20:45:00+00:00"
       },
       "BTC-USD": {
-        "status": "fresh",
-        "completed": 6718,
+        "status": "stale_or_invalid",
+        "completed": 6714,
         "invalid": 0,
-        "latest": "2026-12-13T23:15:00+00:00"
+        "invalid_fx": 0,
+        "invalid_ohlc": 0,
+        "latest": "2026-12-13T22:15:00+00:00"
       }
     },
     "benchmark_initialized": false,
@@ -216,5 +240,24 @@
     "audited_fills": 0,
     "status": "awaiting_fills",
     "scope": "Order chronology only; not proof of signal validity or profitability"
+  },
+  "reliability": {
+    "version": "0.9.6",
+    "status": "waiting_for_market",
+    "missing": [],
+    "invalid": [],
+    "stale": [
+      "AAPL",
+      "BTC-USD",
+      "GLD",
+      "MSFT",
+      "NVDA",
+      "QQQ",
+      "SLV",
+      "SPY",
+      "TSLA",
+      "USO"
+    ],
+    "errors": {}
   }
 }
