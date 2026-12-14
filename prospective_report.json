@@ -28,8 +28,8 @@
     "filled": 0,
     "expired": 0
   },
-  "observations": 25,
-  "journal_hash": "7e512cad91c3b12e48471e81436e55fec4e458863d5a45642f8a2da7f3caf5c3",
+  "observations": 26,
+  "journal_hash": "6744c3d73f5ba81de652d911cc2fea0a6b4f8a054219a22d32dba9d41acbbf8b",
   "limitations": "Experimental paper simulation; no real orders. Equity reflects last completed mark.",
   "accounting_audit": {
     "Core": {
@@ -51,7 +51,7 @@
   },
   "synchronized_risk": {
     "status": "ok",
-    "time": "2026-12-14T00:02:11.950203+00:00",
+    "time": "2026-12-14T00:03:06.931193+00:00",
     "equity_eur": 10000.0,
     "exposure_eur": 0.0,
     "exposure_pct": 0.0,
@@ -143,6 +143,10 @@
       },
       {
         "time": "2026-12-14T00:02:11.950203+00:00",
+        "equity_eur": 10000.0
+      },
+      {
+        "time": "2026-12-14T00:03:06.931193+00:00",
         "equity_eur": 10000.0
       }
     ],
@@ -263,5 +267,24 @@
       "USO"
     ],
     "errors": {}
+  },
+  "release_readiness": {
+    "version": "0.9.9",
+    "checks": {
+      "paper_only": true,
+      "accounting": true,
+      "chronology": true,
+      "market_health": false,
+      "benchmark": false,
+      "observed_fills": false,
+      "risk_marks": true
+    },
+    "blockers": [
+      "market_health",
+      "benchmark",
+      "observed_fills"
+    ],
+    "status": "blocked",
+    "authorized": false
   }
 }
