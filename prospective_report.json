@@ -39,8 +39,8 @@
     "filled": 5,
     "expired": 0
   },
-  "observations": 52,
-  "journal_hash": "ea69883aee9bab8ec8cc945393d5dee1ebb005e0fb66ec6a2fd12c6108b68254",
+  "observations": 53,
+  "journal_hash": "7a247040d46643840e492b582cfbe9d477dd1f4b10cae9f299613d2c95bec7af",
   "limitations": "Experimental paper simulation; no real orders. Equity reflects last completed mark.",
   "accounting_audit": {
     "Core": {
@@ -64,17 +64,17 @@
     "status": "ok",
     "time": "2026-12-14T18:30:00+00:00",
     "bar_open_time": "2026-12-14T18:15:00+00:00",
-    "equity_eur": 9979.932369683276,
-    "exposure_eur": 1585.6623641349754,
-    "exposure_pct": 15.888508112057457,
+    "equity_eur": 9979.910406431869,
+    "exposure_eur": 1585.640356891088,
+    "exposure_pct": 15.888322563188263,
     "peak": 10000.0,
-    "drawdown_pct": 0.2006763031672354,
+    "drawdown_pct": 0.20089593568131114,
     "halted": false
   },
   "performance": {
     "status": "ok",
-    "net_return_pct": -0.2006763031672354,
-    "drawdown_pct": 0.2006763031672354,
+    "net_return_pct": -0.20089593568131114,
+    "drawdown_pct": 0.20089593568131114,
     "entry_cost_eur": 3.2003192322427725,
     "exit_cost_eur": 0.0,
     "total_cost_eur": 3.2003192322427725,
@@ -267,7 +267,7 @@
       },
       {
         "time": "2026-12-14T18:30:00+00:00",
-        "equity_eur": 9979.932369683276
+        "equity_eur": 9979.910406431869
       }
     ],
     "reference_history": [
