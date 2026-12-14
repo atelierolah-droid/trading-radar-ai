@@ -11,6 +11,7 @@ from prospective_dashboard import report
 from prospective import record
 from prospective_performance import performance
 from prospective_live import validate_frames
+from prospective_reliability import retry,health
 from prospective_strategy_audit import strategy_audit
 from prospective_audit import audit,global_risk,synchronized_risk
 
@@ -26,24 +27,33 @@ def completed_session(now):
 
 def main():
     s=load_state()
-    fx=tactical.bars("EURUSD=X")
     frames={}
     errors={}
+    try: fx=retry(lambda: tactical.bars("EURUSD=X"))
+    except Exception as e:
+        fx=None
+        errors["EURUSD=X"]=type(e).__name__
     for a in tactical.ASSETS:
-        try: frames[a]=tactical.prepare(tactical.bars(a),fx)
+        try:
+            if fx is None: continue
+            frames[a]=tactical.prepare(retry(lambda: tactical.bars(a)),fx)
         except Exception as e: errors[a]=type(e).__name__
-    daily=load()
+    try: daily=retry(load)
+    except Exception as e:
+        errors["daily"]=type(e).__name__
+        daily=pd.DataFrame(index=pd.DatetimeIndex([]))
     now=pd.Timestamp.now(tz="UTC")
     last,last_close=completed_session(now)
     daily=daily.loc[pd.DatetimeIndex(daily.index).date<=last.date()]
     # Tactical remains disabled unless fresh walk-forward selection is available.
     tr={"status":"unavailable","selected":"NO TRADE"}
     if len(frames)==len(tactical.ASSETS):
-        tr=tactical.run()
+        try: tr=retry(tactical.run)
+        except Exception as e: errors["tactical"]=type(e).__name__
     issued=datetime.now(timezone.utc).isoformat()
     frames,quality=validate_frames(frames,issued)
     pre=synchronized_risk(s,frames,issued)
-    s["global_block"]=pre["status"]!="ok" or pre.get("halted",False)
+    s["global_block"]=pre["status"]!="ok" or pre.get("halted",False) or bool(errors)
     record(s,dict(event="global_gate",time=issued,blocked=s["global_block"]))
     execute(s,frames,issued)
     if not s["global_block"]:
@@ -67,6 +77,7 @@ def main():
     output['performance']=performance(s,synced)
     output['live_validation']={'version':'0.9.4','quality':quality,'benchmark_initialized':bool(s.get('reference')),'virtual_fills':output['orders']['filled']}
     output['strategy_audit']=strategy_audit(s)
+    output['reliability']=health(quality,errors,tactical.ASSETS)
     save_state(s)
     Path("prospective_report.json").write_text(json.dumps(output,allow_nan=False,indent=2))
 if __name__=="__main__": main()
