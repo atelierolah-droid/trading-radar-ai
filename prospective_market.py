@@ -3,7 +3,7 @@ import pandas as pd
 import math
 from prospective import verify,fill,mark,expire,timestamp
 
-def execute(s, frames, now):
+def execute(s, frames, now, quality=None):
     verify(s)
     end=pd.Timestamp(timestamp(now))
     # Only synchronized, completed bars; missing data freezes the affected book.
@@ -36,6 +36,7 @@ def execute(s, frames, now):
                 # No new entries on a bar already used for risk evaluation.
                 continue
             for o in pending:
+                if quality is not None and (quality.get(o["asset"],{}).get("status")!="fresh" or quality[o["asset"]].get("latest")!=opened): continue
                 fill(s,o["id"],opened,opens[o["asset"]],opens)
             if b["positions"]:
                 adverse={a:min(opens[a],float(rows[a].Low/rows[a].fx)) if float(rows[a].Low/rows[a].fx)<=v["stop"] else closes[a] for a,v in b["positions"].items()}
