@@ -70,12 +70,14 @@ def synchronized_risk(s, frames, now):
     equity=cash+exposure*(1-FEE)*(1-COST)
     prior=s.get("global_mark",{})
     peak=max(10000.,prior.get("peak",10000.),equity)
-    result={"status":"ok","time":t.isoformat(),"equity_eur":equity,"exposure_eur":exposure,
+    # Close prices belong to the end of the 15-minute bar, not its opening.
+    mark_time=t+pd.Timedelta(minutes=15) if assets else t
+    result={"status":"ok","time":mark_time.isoformat(),"bar_open_time":t.isoformat() if assets else None,"equity_eur":equity,"exposure_eur":exposure,
             "exposure_pct":100*exposure/equity if equity>0 else None,"peak":peak,
             "drawdown_pct":100*(1-equity/peak)}
     result["halted"]=prior.get("halted",False) or result["drawdown_pct"]>=10 or equity<=9000
     if result["halted"]:
         result["halt_time"]=prior.get("halt_time",now)
     s["global_mark"]=result
-    record(s,dict(event="global_mark",time=t.isoformat(),equity=equity))
+    record(s,dict(event="global_mark",time=mark_time.isoformat(),equity=equity))
     return result
