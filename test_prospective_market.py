@@ -144,3 +144,15 @@ class ExitPriorityTests(unittest.TestCase):
         self.assertFalse(s["books"]["Core"]["positions"])
         self.assertEqual(s["orders"][1]["status"],"pending")
         verify(s)
+
+
+class CashBenchmarkTests(unittest.TestCase):
+    def test_cash_only_core_comparison(self):
+        from prospective import record
+        from prospective_performance import performance
+        s=initial()
+        s["reference"]={"equity":7990,"time":"2026-12-14T15:00:00+00:00"}
+        record(s,dict(event="reference_mark",time=s["reference"]["time"],equity=7990))
+        p=performance(s,{"status":"ok","equity_eur":10000})
+        self.assertEqual(p["comparison_status"],"same_timestamp")
+        self.assertAlmostEqual(p["core_excess_return_pct"],0.125)
