@@ -56,16 +56,16 @@ def main():
     pre=synchronized_risk(s,frames,issued)
     s["global_block"]=pre["status"]!="ok" or pre.get("halted",False) or bool(errors)
     record(s,dict(event="global_gate",time=issued,blocked=s["global_block"]))
-    execute(s,frames,issued)
+    execute(s,frames,issued,quality)
     if not s["global_block"]:
         cycle(s,issued,daily,last_close.isoformat(),tr,frames)
-    if set(ASSETS).issubset(frames):
+    if set(ASSETS).issubset(frames) and all(quality.get(a,{}).get('status')=='fresh' for a in ASSETS):
         common=frames[ASSETS[0]].index
         for a in ASSETS: common=common.intersection(frames[a].index)
         common=common[common+pd.Timedelta(minutes=30)<=pd.Timestamp(issued)]
         if len(common):
             t=common[-1]
-            if pd.Timestamp(issued)-t<=pd.Timedelta(minutes=60):
+            if pd.Timestamp(issued)-t<=pd.Timedelta(minutes=60) and all(quality[a]['latest']==t.isoformat() for a in ASSETS):
                 prices={a:float(frames[a].loc[t,"Close"]/frames[a].loc[t,"fx"]) for a in ASSETS}
                 net_reference(s,(t+pd.Timedelta(minutes=15)).isoformat(),prices)
     record(s,dict(event="provider_diagnostic",time=issued,errors=errors,tactical_status=tr.get("status")))
