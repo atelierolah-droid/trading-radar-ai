@@ -74,3 +74,21 @@ class ReliabilityTests(unittest.TestCase):
         _,d=validate_frames({"GLD":f},"2026-12-14T15:00:00+00:00")
         self.assertEqual(d["GLD"]["invalid_fx"],1)
         self.assertEqual(d["GLD"]["invalid_ohlc"],0)
+
+
+class StressTests(unittest.TestCase):
+    def test_gap_crash_and_no_duplicate_exit(self):
+        from prospective_audit import audit
+        s=initial()
+        queue(s,"Core","GLD","2026-12-14T12:00:00+00:00",5,"BUY")
+        self.assertTrue(fill(s,s["orders"][0]["id"],"2026-12-14T14:30:00+00:00",100,{}))
+        mark(s,"Core","2026-12-14T14:45:00+00:00",{"GLD":100},{})
+        f=pd.DataFrame({"Open":[50],"Close":[45],"Low":[40],"High":[55],"fx":[1]},index=pd.to_datetime(["2026-12-14T14:45Z"]))
+        execute(s,{"GLD":f},"2026-12-14T15:15:00+00:00")
+        self.assertFalse(s["books"]["Core"]["positions"])
+        exits=[x for e in s["journal"] for x in e.get("exits",[])]
+        self.assertEqual(len(exits),1)
+        self.assertLessEqual(exits[0]["price"],50)
+        execute(s,{"GLD":f},"2026-12-14T15:15:00+00:00")
+        self.assertEqual(len([x for e in s["journal"] for x in e.get("exits",[])]),1)
+        self.assertAlmostEqual(audit(s)["Core"]["difference"],0)
