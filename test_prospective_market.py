@@ -119,3 +119,15 @@ class ReleaseTests(unittest.TestCase):
         self.assertIn("benchmark",r["blockers"])
         self.assertIn("observed_fills",r["blockers"])
         self.assertFalse(r["authorized"])
+
+
+class LatestQuoteTests(unittest.TestCase):
+    def test_invalid_latest_blocks_older_fill(self):
+        from prospective_live import validate_frames
+        s=initial()
+        queue(s,"Core","GLD","2026-12-14T13:00:00+00:00",5,"BUY")
+        f=pd.DataFrame({"Open":[100,100],"High":[101,99],"Low":[99,98],"Close":[100,100],"fx":[1,1]},index=pd.to_datetime(["2026-12-14T14:00Z","2026-12-14T14:15Z"]))
+        frames,q=validate_frames({"GLD":f},"2026-12-14T14:45:00+00:00")
+        execute(s,frames,"2026-12-14T14:45:00+00:00",q)
+        self.assertEqual(s["orders"][0]["status"],"pending")
+        self.assertEqual(s["books"]["Core"]["cash"],8000)
