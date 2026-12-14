@@ -28,8 +28,8 @@
     "filled": 0,
     "expired": 0
   },
-  "observations": 26,
-  "journal_hash": "6744c3d73f5ba81de652d911cc2fea0a6b4f8a054219a22d32dba9d41acbbf8b",
+  "observations": 27,
+  "journal_hash": "57ed58fe7af7ecdf3e2c0e2bad5d8bbaa20179a1b00977a82e83112e696760cf",
   "limitations": "Experimental paper simulation; no real orders. Equity reflects last completed mark.",
   "accounting_audit": {
     "Core": {
@@ -51,7 +51,7 @@
   },
   "synchronized_risk": {
     "status": "ok",
-    "time": "2026-12-14T00:03:06.931193+00:00",
+    "time": "2026-12-14T00:04:45.703170+00:00",
     "equity_eur": 10000.0,
     "exposure_eur": 0.0,
     "exposure_pct": 0.0,
@@ -148,6 +148,10 @@
       {
         "time": "2026-12-14T00:03:06.931193+00:00",
         "equity_eur": 10000.0
+      },
+      {
+        "time": "2026-12-14T00:04:45.703170+00:00",
+        "equity_eur": 10000.0
       }
     ],
     "reference_history": [],
@@ -163,6 +167,8 @@
         "completed": 1730,
         "invalid": 52,
         "invalid_fx": 52,
+        "fx_missing_first": "2026-09-09T13:30:00+00:00",
+        "fx_missing_last": "2026-09-10T19:45:00+00:00",
         "invalid_ohlc": 0,
         "latest": "2026-12-11T20:45:00+00:00"
       },
@@ -171,6 +177,8 @@
         "completed": 1730,
         "invalid": 52,
         "invalid_fx": 52,
+        "fx_missing_first": "2026-09-09T13:30:00+00:00",
+        "fx_missing_last": "2026-09-10T19:45:00+00:00",
         "invalid_ohlc": 0,
         "latest": "2026-12-11T20:45:00+00:00"
       },
@@ -179,6 +187,8 @@
         "completed": 1730,
         "invalid": 52,
         "invalid_fx": 52,
+        "fx_missing_first": "2026-09-09T13:30:00+00:00",
+        "fx_missing_last": "2026-09-10T19:45:00+00:00",
         "invalid_ohlc": 0,
         "latest": "2026-12-11T20:45:00+00:00"
       },
@@ -187,6 +197,8 @@
         "completed": 1730,
         "invalid": 52,
         "invalid_fx": 52,
+        "fx_missing_first": "2026-09-09T13:30:00+00:00",
+        "fx_missing_last": "2026-09-10T19:45:00+00:00",
         "invalid_ohlc": 0,
         "latest": "2026-12-11T20:45:00+00:00"
       },
@@ -195,6 +207,8 @@
         "completed": 1730,
         "invalid": 52,
         "invalid_fx": 52,
+        "fx_missing_first": "2026-09-09T13:30:00+00:00",
+        "fx_missing_last": "2026-09-10T19:45:00+00:00",
         "invalid_ohlc": 0,
         "latest": "2026-12-11T20:45:00+00:00"
       },
@@ -203,6 +217,8 @@
         "completed": 1730,
         "invalid": 52,
         "invalid_fx": 52,
+        "fx_missing_first": "2026-09-09T13:30:00+00:00",
+        "fx_missing_last": "2026-09-10T19:45:00+00:00",
         "invalid_ohlc": 0,
         "latest": "2026-12-11T20:45:00+00:00"
       },
@@ -211,6 +227,8 @@
         "completed": 1730,
         "invalid": 52,
         "invalid_fx": 52,
+        "fx_missing_first": "2026-09-09T13:30:00+00:00",
+        "fx_missing_last": "2026-09-10T19:45:00+00:00",
         "invalid_ohlc": 0,
         "latest": "2026-12-11T20:45:00+00:00"
       },
@@ -219,6 +237,8 @@
         "completed": 1730,
         "invalid": 52,
         "invalid_fx": 52,
+        "fx_missing_first": "2026-09-09T13:30:00+00:00",
+        "fx_missing_last": "2026-09-10T19:45:00+00:00",
         "invalid_ohlc": 0,
         "latest": "2026-12-11T20:45:00+00:00"
       },
@@ -227,6 +247,8 @@
         "completed": 1730,
         "invalid": 52,
         "invalid_fx": 52,
+        "fx_missing_first": "2026-09-09T13:30:00+00:00",
+        "fx_missing_last": "2026-09-10T19:45:00+00:00",
         "invalid_ohlc": 0,
         "latest": "2026-12-11T20:45:00+00:00"
       },
@@ -235,6 +257,8 @@
         "completed": 6710,
         "invalid": 0,
         "invalid_fx": 0,
+        "fx_missing_first": null,
+        "fx_missing_last": null,
         "invalid_ohlc": 0,
         "latest": "2026-12-13T21:15:00+00:00"
       }
