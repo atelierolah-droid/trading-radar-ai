@@ -9,7 +9,7 @@ def execute(s, frames, now, quality=None):
     # Only synchronized, completed bars; missing data freezes the affected book.
     for book,b in s["books"].items():
         pending=[o for o in s["orders"] if o["book"]==book and o["status"]=="pending"]
-        assets=set(b["positions"])|{o["asset"] for o in pending}
+        assets=set(b["positions"]) or {o["asset"] for o in pending}
         if not assets or not assets.issubset(frames): continue
         common=None
         for a in assets:
@@ -36,6 +36,7 @@ def execute(s, frames, now, quality=None):
                 # No new entries on a bar already used for risk evaluation.
                 continue
             for o in pending:
+                if o["asset"] not in opens: continue
                 if quality is not None and (quality.get(o["asset"],{}).get("status")!="fresh" or quality[o["asset"]].get("latest")!=opened): continue
                 fill(s,o["id"],opened,opens[o["asset"]],opens)
             if b["positions"]:
