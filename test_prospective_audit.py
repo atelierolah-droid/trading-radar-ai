@@ -72,3 +72,17 @@ class AuditTests(unittest.TestCase):
         self.assertAlmostEqual(p["total_cost_eur"],q*(100*((1+FEE)*(1+COST)-1)+94*(1-(1-FEE)*(1-COST))))
         self.assertAlmostEqual(p["realized_pnl_eur"],eq-10000)
         self.assertIsNone(p["reference_return_pct"])
+
+    def test_synchronized_close_timestamp(self):
+        import pandas as pd
+        from prospective_audit import synchronized_risk
+        s=initial()
+        queue(s,"Core","GLD","2026-12-14T12:00:00+00:00",5,"BUY")
+        self.assertTrue(fill(s,s["orders"][0]["id"],"2026-12-14T14:30:00+00:00",100,{}))
+        mark(s,"Core","2026-12-14T14:45:00+00:00",{"GLD":101},{})
+        frames={"GLD":pd.DataFrame({"Close":[101.],"fx":[1.]},index=pd.to_datetime(["2026-12-14T14:30:00Z"]))}
+        result=synchronized_risk(s,frames,"2026-12-14T15:00:00+00:00")
+        self.assertEqual(result["status"],"ok")
+        self.assertEqual(result["time"],s["books"]["Core"]["last_mark"])
+        self.assertEqual(result["bar_open_time"],"2026-12-14T14:30:00+00:00")
+        self.assertEqual(s["journal"][-1]["time"],result["time"])
