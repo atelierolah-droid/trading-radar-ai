@@ -32,7 +32,8 @@ jobs:
       - name: Browser dashboard smoke test
         run: |
           pip install playwright==1.51.0
-          python -m playwright install --with-deps chromium
+          # Hosted runner already includes Chromium system libraries.
+          python -m playwright install chromium
           python -m http.server 8765 >/tmp/prospective-http.log 2>&1 &
           python - <<'PY'
           from playwright.sync_api import sync_playwright
