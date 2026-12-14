@@ -1,4 +1,4 @@
-name: Prospective V0.9.3 validation
+name: Prospective V0.9.9 release validation
 on:
   push:
     branches: [shadow-v091]
@@ -29,6 +29,25 @@ jobs:
           python -c "from pathlib import Path; s=Path('prospective.html').read_text(); Path('/tmp/prospective-dashboard.js').write_text(s.split('<script>',1)[1].split('</script>',1)[0])"
           node --check /tmp/prospective-dashboard.js
       - run: python prospective_run.py
+      - name: Browser dashboard smoke test
+        run: |
+          pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+          python -m http.server 8765 >/tmp/prospective-http.log 2>&1 &
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+              browser=p.chromium.launch()
+              page=browser.new_page(viewport={'width':390,'height':844})
+              errors=[]
+              page.on('pageerror',lambda e: errors.append(str(e)))
+              page.goto('http://127.0.0.1:8765/prospective.html')
+              page.wait_for_selector('#books tr')
+              assert page.locator('#books tr').count()==2
+              assert 'Release:' in page.locator('#release').inner_text()
+              assert not errors,errors
+              browser.close()
+          PY
       - name: Audit report contract
         run: |
           python -c "import json; from prospective import verify; s=json.load(open('prospective_state.json')); verify(s); r=json.load(open('prospective_report.json')); assert r['authorized'] is False and r['decision']=='NO TRADE'; assert r['journal_hash']==s['journal'][-1]['hash']; assert all(abs(b['difference'])<1e-7 for b in r['accounting_audit'].values()); assert 'performance' in r; h=r['performance']['history']; assert len({x['time'] for x in h})==len(h)"
