@@ -109,3 +109,13 @@ class StressTests(unittest.TestCase):
         self.assertEqual(s["orders"][0]["status"],"expired")
         self.assertEqual(s["books"]["Core"]["cash"],8000)
         verify(s)
+
+
+class ReleaseTests(unittest.TestCase):
+    def test_missing_evidence_blocks_release(self):
+        from prospective_release import readiness
+        r=readiness({"authorized":False,"decision":"NO TRADE"})
+        self.assertEqual(r["status"],"blocked")
+        self.assertIn("benchmark",r["blockers"])
+        self.assertIn("observed_fills",r["blockers"])
+        self.assertFalse(r["authorized"])
