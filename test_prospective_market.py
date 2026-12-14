@@ -131,3 +131,16 @@ class LatestQuoteTests(unittest.TestCase):
         execute(s,frames,"2026-12-14T14:45:00+00:00",q)
         self.assertEqual(s["orders"][0]["status"],"pending")
         self.assertEqual(s["books"]["Core"]["cash"],8000)
+
+
+class ExitPriorityTests(unittest.TestCase):
+    def test_missing_pending_asset_does_not_freeze_stop(self):
+        s=initial()
+        queue(s,"Core","GLD","2026-12-14T12:00:00+00:00",5,"BUY")
+        self.assertTrue(fill(s,s["orders"][0]["id"],"2026-12-14T14:30:00+00:00",100,{}))
+        queue(s,"Core","SPY","2026-12-14T14:35:00+00:00",5,"BUY")
+        f=pd.DataFrame({"Open":[100],"High":[101],"Low":[90],"Close":[100],"fx":[1]},index=pd.to_datetime(["2026-12-14T14:45Z"]))
+        execute(s,{"GLD":f},"2026-12-14T15:15:00+00:00")
+        self.assertFalse(s["books"]["Core"]["positions"])
+        self.assertEqual(s["orders"][1]["status"],"pending")
+        verify(s)
