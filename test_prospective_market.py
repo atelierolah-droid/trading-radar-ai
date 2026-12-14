@@ -156,3 +156,17 @@ class CashBenchmarkTests(unittest.TestCase):
         p=performance(s,{"status":"ok","equity_eur":10000})
         self.assertEqual(p["comparison_status"],"same_timestamp")
         self.assertAlmostEqual(p["core_excess_return_pct"],0.125)
+
+    def test_stale_reference_after_core_exit(self):
+        from prospective import record
+        from prospective_performance import performance
+        s=initial()
+        queue(s,"Core","GLD","2026-12-14T12:00:00+00:00",5,"BUY")
+        self.assertTrue(fill(s,s["orders"][0]["id"],"2026-12-14T14:30:00+00:00",100,{}))
+        s["reference"]={"equity":7990,"time":"2026-12-14T14:35:00+00:00"}
+        record(s,dict(event="reference_mark",time=s["reference"]["time"],equity=7990))
+        mark(s,"Core","2026-12-14T14:45:00+00:00",{"GLD":80},{})
+        self.assertFalse(s["books"]["Core"]["positions"])
+        p=performance(s,{"status":"ok","equity_eur":s["books"]["Core"]["cash"]+2000})
+        self.assertEqual(p["comparison_status"],"unavailable")
+        self.assertIsNone(p["core_excess_return_pct"])
