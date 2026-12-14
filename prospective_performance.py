@@ -19,7 +19,8 @@ def performance(s, synced):
     history=[{"time":t,"equity_eur":points[t]} for t in sorted(points,key=timestamp)]
     ref=s.get("reference")
     core=s["books"]["Core"]
-    comparable=bool(ref and (not core["positions"] or ref.get("time")==core.get("last_mark")))
+    last=core.get("last_mark")
+    comparable=bool(ref and ref.get("time") and ((not core["positions"] and (not last or timestamp(last)<=timestamp(ref["time"]))) or (bool(core["positions"]) and ref["time"]==last)))
     core_equity=core["cash"] if not core["positions"] else core.get("last_equity")
     return {"status":synced["status"],"net_return_pct":100*(synced["equity_eur"]/10000-1) if synced["status"]=="ok" else None,
             "drawdown_pct":synced.get("drawdown_pct"),"entry_cost_eur":entry_cost,
