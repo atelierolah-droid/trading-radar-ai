@@ -92,3 +92,20 @@ class StressTests(unittest.TestCase):
         execute(s,{"GLD":f},"2026-12-14T15:15:00+00:00")
         self.assertEqual(len([x for e in s["journal"] for x in e.get("exits",[])]),1)
         self.assertAlmostEqual(audit(s)["Core"]["difference"],0)
+
+    def test_missing_market_no_fill(self):
+        s=initial()
+        queue(s,"Core","GLD","2026-12-14T12:00:00+00:00",5,"BUY")
+        execute(s,{},"2026-12-14T15:15:00+00:00")
+        self.assertEqual(s["orders"][0]["status"],"pending")
+        self.assertEqual(s["books"]["Core"]["cash"],8000)
+        verify(s)
+
+    def test_expired_order_no_fill(self):
+        s=initial()
+        queue(s,"Core","GLD","2026-12-13T12:00:00+00:00",5,"BUY")
+        f=pd.DataFrame({"Open":[100],"Close":[100],"Low":[99],"High":[101],"fx":[1]},index=pd.to_datetime(["2026-12-14T14:45Z"]))
+        execute(s,{"GLD":f},"2026-12-14T15:15:00+00:00")
+        self.assertEqual(s["orders"][0]["status"],"expired")
+        self.assertEqual(s["books"]["Core"]["cash"],8000)
+        verify(s)
