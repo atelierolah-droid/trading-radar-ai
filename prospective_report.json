@@ -28,8 +28,8 @@
     "filled": 0,
     "expired": 0
   },
-  "observations": 48,
-  "journal_hash": "d86eaf83abe17991cd8c47f140207cc1db7ffc3225f614a8792528a2d4a2aa36",
+  "observations": 49,
+  "journal_hash": "30b7749e7203e3c277afa3014d2de72aa4c4baf4c95ac3ae121fc880b9c59ed1",
   "limitations": "Experimental paper simulation; no real orders. Equity reflects last completed mark.",
   "accounting_audit": {
     "Core": {
@@ -51,7 +51,7 @@
   },
   "synchronized_risk": {
     "status": "ok",
-    "time": "2026-12-14T13:43:17.813425+00:00",
+    "time": "2026-12-14T14:49:25.749434+00:00",
     "equity_eur": 10000.0,
     "exposure_eur": 0.0,
     "exposure_pct": 0.0,
@@ -236,6 +236,10 @@
       {
         "time": "2026-12-14T13:43:17.813425+00:00",
         "equity_eur": 10000.0
+      },
+      {
+        "time": "2026-12-14T14:49:25.749434+00:00",
+        "equity_eur": 10000.0
       }
     ],
     "reference_history": [],
@@ -338,13 +342,13 @@
       },
       "BTC-USD": {
         "status": "fresh",
-        "completed": 6773,
+        "completed": 6778,
         "invalid": 0,
         "invalid_fx": 0,
         "fx_missing_first": null,
         "fx_missing_last": null,
         "invalid_ohlc": 0,
-        "latest": "2026-12-14T13:00:00+00:00"
+        "latest": "2026-12-14T14:15:00+00:00"
       }
     },
     "benchmark_initialized": false,
