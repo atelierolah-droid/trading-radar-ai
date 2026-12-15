@@ -45,11 +45,11 @@
         }
       },
       "halted": false,
-      "risk_day": "2026-12-14",
-      "day_start_equity": 8000.0,
+      "risk_day": "2026-12-15",
+      "day_start_equity": 7971.194491637411,
       "daily_block": false,
-      "last_mark": "2026-12-14T21:00:00+00:00",
-      "last_equity": 7971.194491637411
+      "last_mark": "2026-12-15T16:15:00+00:00",
+      "last_equity": 7977.739009564107
     },
     "Tactical": {
       "cash": 2000.0,
@@ -2778,20 +2778,138 @@
       "previous": "b7f6da31e9d844178fe0a8bcab98422ecf3e5d465e135f5807af7042a5bb76e8",
       "state_hash": "7ff9663ede6c012228950b4f8589de8468fe5d5414c1c55dac685fbbe39b817f",
       "hash": "4caacb9ea261415b2c71165119d91ddeacd43bd8cd9754236f89b6a99ee716ab"
+    },
+    {
+      "event": "global_mark",
+      "time": "2026-12-15T16:15:00+00:00",
+      "equity": 9977.739009564108,
+      "previous": "4caacb9ea261415b2c71165119d91ddeacd43bd8cd9754236f89b6a99ee716ab",
+      "state_hash": "9b1e4588814dd311d1070932f3d9a97d9bf27165acedbd7b550fe6e7755f56aa",
+      "hash": "ac0c9bfef24e7d18b7805635a5720009ed7b3589ff2d88f0eadb3e173214b398"
+    },
+    {
+      "event": "global_gate",
+      "time": "2026-12-15T16:42:02.980973+00:00",
+      "blocked": false,
+      "previous": "ac0c9bfef24e7d18b7805635a5720009ed7b3589ff2d88f0eadb3e173214b398",
+      "state_hash": "5052aeca8e64dc5fb532aead6f7d055f75193f2130b6bb6844592ef9f60c5927",
+      "hash": "b5a6cc8f6a08b63ce73c6ca4fe4f9b974c083607129bb0fd797c227c50039cc8"
+    },
+    {
+      "event": "mark",
+      "book": "Core",
+      "time": "2026-12-15T14:45:00+00:00",
+      "equity": 7981.935838111797,
+      "exits": [],
+      "previous": "b5a6cc8f6a08b63ce73c6ca4fe4f9b974c083607129bb0fd797c227c50039cc8",
+      "state_hash": "57314267e0a2601212a71ef0248cc74d0432d804979238a87842e3d3850d99e6",
+      "hash": "cd11c72a2ca22a2a1310bb8e41d3ff94b741f5750a0d33883abe361e0cd696ea"
+    },
+    {
+      "event": "mark",
+      "book": "Core",
+      "time": "2026-12-15T15:00:00+00:00",
+      "equity": 7979.598381391787,
+      "exits": [],
+      "previous": "cd11c72a2ca22a2a1310bb8e41d3ff94b741f5750a0d33883abe361e0cd696ea",
+      "state_hash": "78cefc537c2fb689e0ded7e0f2740717985dc8fa8a774db1b14ed34f43cc922b",
+      "hash": "78f674618da6ff3720069f7f5f7d536bcb720d8ba678be989ebe4b48f14738b6"
+    },
+    {
+      "event": "mark",
+      "book": "Core",
+      "time": "2026-12-15T15:15:00+00:00",
+      "equity": 7975.212072939728,
+      "exits": [],
+      "previous": "78f674618da6ff3720069f7f5f7d536bcb720d8ba678be989ebe4b48f14738b6",
+      "state_hash": "43ae4c8af6d8db59e5d5fba560a4a2b69cfb1c6f1eb03240a1f002d8a46949ff",
+      "hash": "ebf32dee31817f8e1c16345f861bcddc475d6b730bdcfbb9b05a3ba279137314"
+    },
+    {
+      "event": "mark",
+      "book": "Core",
+      "time": "2026-12-15T15:30:00+00:00",
+      "equity": 7976.354385414428,
+      "exits": [],
+      "previous": "ebf32dee31817f8e1c16345f861bcddc475d6b730bdcfbb9b05a3ba279137314",
+      "state_hash": "46debdbe7852477a0dd8458ba05a78d1d00400e34494d10a45d33952a1995671",
+      "hash": "bd9fbdfed0c7339e8196fd22a7564045e68b53da76fc1d2dbe2d0960e7f34866"
+    },
+    {
+      "event": "mark",
+      "book": "Core",
+      "time": "2026-12-15T15:45:00+00:00",
+      "equity": 7976.2769108430275,
+      "exits": [],
+      "previous": "bd9fbdfed0c7339e8196fd22a7564045e68b53da76fc1d2dbe2d0960e7f34866",
+      "state_hash": "ff9849aa679c21bef665e991a067b61411f1f0180de44336b14b6cca23688592",
+      "hash": "6e0f18536bed2c166211a7b14c96ed8f6f8c5dde9473d7e3f8d1f54c168fd203"
+    },
+    {
+      "event": "mark",
+      "book": "Core",
+      "time": "2026-12-15T16:00:00+00:00",
+      "equity": 7975.63083614528,
+      "exits": [],
+      "previous": "6e0f18536bed2c166211a7b14c96ed8f6f8c5dde9473d7e3f8d1f54c168fd203",
+      "state_hash": "1290d14e7c80ed9ca47ede93b7a6a6ba05e46d78435d88da009422e363a78d9b",
+      "hash": "19456879ceb340bec42c34f25b77f096c0ccc1fecd29079d3909a1be65dcb952"
+    },
+    {
+      "event": "mark",
+      "book": "Core",
+      "time": "2026-12-15T16:15:00+00:00",
+      "equity": 7977.739009564107,
+      "exits": [],
+      "previous": "19456879ceb340bec42c34f25b77f096c0ccc1fecd29079d3909a1be65dcb952",
+      "state_hash": "9637fcc9f67c15c24aaf0d960767d87aeeda402930397eab261275a11cb925f5",
+      "hash": "b855ece87b11ce3e006c609851e6a6480d80fe2a235a697eaee6882b33cb9dba"
+    },
+    {
+      "event": "signal_cycle",
+      "time": "2026-12-15T16:42:02.980973+00:00",
+      "previous": "b855ece87b11ce3e006c609851e6a6480d80fe2a235a697eaee6882b33cb9dba",
+      "state_hash": "9637fcc9f67c15c24aaf0d960767d87aeeda402930397eab261275a11cb925f5",
+      "hash": "42146a098ed69103646a78c59c698c37bedaaaebf662b325e4580b901aa59048"
+    },
+    {
+      "event": "reference_mark",
+      "time": "2026-12-15T16:15:00+00:00",
+      "equity": 7976.51032254554,
+      "previous": "42146a098ed69103646a78c59c698c37bedaaaebf662b325e4580b901aa59048",
+      "state_hash": "85112e8e951455881b94991ae49f94061897cdc53041fbe5595744ec606b0191",
+      "hash": "40de2184c13b1dd658e780d3668cebfdb4200a9f93c8b35685e850f4f833f7af"
+    },
+    {
+      "event": "provider_diagnostic",
+      "time": "2026-12-15T16:42:02.980973+00:00",
+      "errors": {},
+      "tactical_status": "ok",
+      "previous": "40de2184c13b1dd658e780d3668cebfdb4200a9f93c8b35685e850f4f833f7af",
+      "state_hash": "85112e8e951455881b94991ae49f94061897cdc53041fbe5595744ec606b0191",
+      "hash": "cfc6382c838a5abbf368f935d32eb8fa93fa5774292ae7c350cdad8d11ebbb88"
+    },
+    {
+      "event": "global_mark",
+      "time": "2026-12-15T16:15:00+00:00",
+      "equity": 9977.739009564108,
+      "previous": "cfc6382c838a5abbf368f935d32eb8fa93fa5774292ae7c350cdad8d11ebbb88",
+      "state_hash": "85112e8e951455881b94991ae49f94061897cdc53041fbe5595744ec606b0191",
+      "hash": "7c39ee3ed0c04fbbc8e90ada294065ca2601c791335c67d1f20af44a0191ce9c"
     }
   ],
   "global_mark": {
     "status": "ok",
-    "time": "2026-12-14T20:30:00+00:00",
-    "bar_open_time": "2026-12-14T20:15:00+00:00",
-    "equity_eur": 9977.760245847123,
-    "exposure_eur": 1583.4858895260782,
-    "exposure_pct": 15.870153726986437,
+    "time": "2026-12-15T16:15:00+00:00",
+    "bar_open_time": "2026-12-15T16:00:00+00:00",
+    "equity_eur": 9977.739009564108,
+    "exposure_eur": 1583.4646107067038,
+    "exposure_pct": 15.869974241547933,
     "peak": 10000.0,
-    "drawdown_pct": 0.22239754152877378,
+    "drawdown_pct": 0.22260990435892802,
     "halted": false
   },
-  "global_block": true,
+  "global_block": false,
   "reference": {
     "cash": 6000.0,
     "qty": {
@@ -2801,7 +2919,7 @@
       "QQQ": 0.6634287081674465,
       "USO": 3.2935269951390875
     },
-    "time": "2026-12-14T20:30:00+00:00",
-    "equity": 7975.779967041328
+    "time": "2026-12-15T16:15:00+00:00",
+    "equity": 7976.51032254554
   }
 }
