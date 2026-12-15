@@ -3210,17 +3210,57 @@
       "previous": "4cf69fb2ac0402788598d00f2d43fac38091ffbd686529cc79284ff85129fdaf",
       "state_hash": "28c723d268919a7d0a8cc12872ef3871b16d774dd7d04df617475d9fa867f969",
       "hash": "650c6143db25f54700f66c0f3a4ab533e8cbfba4e001e3d3be74cf1c3ebcaaf3"
+    },
+    {
+      "event": "global_mark",
+      "time": "2026-12-15T19:30:00+00:00",
+      "equity": 9975.561103552247,
+      "previous": "650c6143db25f54700f66c0f3a4ab533e8cbfba4e001e3d3be74cf1c3ebcaaf3",
+      "state_hash": "0c1a443a47fae4be64f744f5e06617d6e9e41da1507ad38737b749a48f6a698d",
+      "hash": "5639804ddde7fcd4b1db21bbf7256c03636b5f85d157903b705cad830c616c2d"
+    },
+    {
+      "event": "global_gate",
+      "time": "2026-12-15T19:47:18.024726+00:00",
+      "blocked": false,
+      "previous": "5639804ddde7fcd4b1db21bbf7256c03636b5f85d157903b705cad830c616c2d",
+      "state_hash": "0c1a443a47fae4be64f744f5e06617d6e9e41da1507ad38737b749a48f6a698d",
+      "hash": "07e96495179d7c074673bd8f77011c70c58479239703b33c529d67f9f241f6b7"
+    },
+    {
+      "event": "signal_cycle",
+      "time": "2026-12-15T19:47:18.024726+00:00",
+      "previous": "07e96495179d7c074673bd8f77011c70c58479239703b33c529d67f9f241f6b7",
+      "state_hash": "0c1a443a47fae4be64f744f5e06617d6e9e41da1507ad38737b749a48f6a698d",
+      "hash": "27d571f075f03f9876785fde7892651bd7db91139c0e23eb4c7cc0d1db1c3ef8"
+    },
+    {
+      "event": "provider_diagnostic",
+      "time": "2026-12-15T19:47:18.024726+00:00",
+      "errors": {},
+      "tactical_status": "ok",
+      "previous": "27d571f075f03f9876785fde7892651bd7db91139c0e23eb4c7cc0d1db1c3ef8",
+      "state_hash": "0c1a443a47fae4be64f744f5e06617d6e9e41da1507ad38737b749a48f6a698d",
+      "hash": "55a471155c27cd8e6d2a8f9ee606f65e18ebf2c4d46152bccdb72b09263c032d"
+    },
+    {
+      "event": "global_mark",
+      "time": "2026-12-15T19:30:00+00:00",
+      "equity": 9975.561103552247,
+      "previous": "55a471155c27cd8e6d2a8f9ee606f65e18ebf2c4d46152bccdb72b09263c032d",
+      "state_hash": "0c1a443a47fae4be64f744f5e06617d6e9e41da1507ad38737b749a48f6a698d",
+      "hash": "b4d2f5657538edcbcdbfdb70daac2c7b8d850a1157530a898b02ca8ec59afcdb"
     }
   ],
   "global_mark": {
     "status": "ok",
     "time": "2026-12-15T19:30:00+00:00",
     "bar_open_time": "2026-12-15T19:15:00+00:00",
-    "equity_eur": 9975.533393916156,
-    "exposure_eur": 1581.2545772017754,
-    "exposure_pct": 15.851328593277485,
+    "equity_eur": 9975.561103552247,
+    "exposure_eur": 1581.2823423403784,
+    "exposure_pct": 15.85156289381348,
     "peak": 10000.0,
-    "drawdown_pct": 0.24466606083844988,
+    "drawdown_pct": 0.24438896447752656,
     "halted": false
   },
   "global_block": false,
