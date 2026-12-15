@@ -40,7 +40,7 @@
     "expired": 0
   },
   "observations": 56,
-  "journal_hash": "75986668d50265a5531fd1984dcc5bd23e93dfa7c8d6880e59c828d7ad0006a4",
+  "journal_hash": "4caacb9ea261415b2c71165119d91ddeacd43bd8cd9754236f89b6a99ee716ab",
   "limitations": "Experimental paper simulation; no real orders. Equity reflects last completed mark.",
   "accounting_audit": {
     "Core": {
@@ -400,13 +400,13 @@
       },
       "BTC-USD": {
         "status": "fresh",
-        "completed": 6849,
+        "completed": 6853,
         "invalid": 0,
         "invalid_fx": 0,
         "fx_missing_first": null,
         "fx_missing_last": null,
         "invalid_ohlc": 0,
-        "latest": "2026-12-15T08:00:00+00:00"
+        "latest": "2026-12-15T09:00:00+00:00"
       }
     },
     "benchmark_initialized": true,
