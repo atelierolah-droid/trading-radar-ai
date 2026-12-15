@@ -4,13 +4,13 @@
   "decision": "NO TRADE",
   "books": {
     "Core": {
-      "equity_eur": 7977.829535686103,
+      "equity_eur": 7977.142145465182,
       "cash_eur": 6397.439744614206,
-      "return_pct": -0.2771308039237197,
-      "drawdown_pct": -0.2771308039237197,
+      "return_pct": -0.2857231816852268,
+      "drawdown_pct": -0.2857231816852268,
       "positions": 5,
       "halted": false,
-      "last_mark": "2026-12-15T16:30:00+00:00"
+      "last_mark": "2026-12-15T18:15:00+00:00"
     },
     "Tactical": {
       "equity_eur": 2000.0,
@@ -31,16 +31,16 @@
       "QQQ": 0.6634287081674465,
       "USO": 3.2935269951390875
     },
-    "time": "2026-12-15T16:30:00+00:00",
-    "equity": 7975.5880740743705
+    "time": "2026-12-15T18:15:00+00:00",
+    "equity": 7976.327862464525
   },
   "orders": {
     "pending": 0,
     "filled": 5,
     "expired": 0
   },
-  "observations": 59,
-  "journal_hash": "2e0b29c7c5102d053a6c0c07074545db0be0089707babb7ec7fe52050ae4e9f2",
+  "observations": 60,
+  "journal_hash": "a644c8ffe1dce45b421508b1d0d23461131fdc253d33202ffe6ab47e62fa8167",
   "limitations": "Experimental paper simulation; no real orders. Equity reflects last completed mark.",
   "accounting_audit": {
     "Core": {
@@ -55,26 +55,26 @@
     }
   },
   "global_risk_audit": {
-    "equity_eur": 9977.829535686102,
+    "equity_eur": 9977.142145465183,
     "entry_notional_eur": 1599.3599361535514,
     "authorized": false,
     "scope": "Structural audit; current exposure and synchronized global drawdown require fresh marks."
   },
   "synchronized_risk": {
     "status": "ok",
-    "time": "2026-12-15T16:30:00+00:00",
-    "bar_open_time": "2026-12-15T16:15:00+00:00",
-    "equity_eur": 9977.829535686104,
-    "exposure_eur": 1583.5553181528844,
-    "exposure_pct": 15.870739347562873,
+    "time": "2026-12-15T18:15:00+00:00",
+    "bar_open_time": "2026-12-15T18:00:00+00:00",
+    "equity_eur": 9977.142145465183,
+    "exposure_eur": 1582.8665510865978,
+    "exposure_pct": 15.86492933556172,
     "peak": 10000.0,
-    "drawdown_pct": 0.22170464313896465,
+    "drawdown_pct": 0.22857854534816813,
     "halted": false
   },
   "performance": {
     "status": "ok",
-    "net_return_pct": -0.22170464313896465,
-    "drawdown_pct": 0.22170464313896465,
+    "net_return_pct": -0.22857854534816813,
+    "drawdown_pct": 0.22857854534816813,
     "entry_cost_eur": 3.2003192322427725,
     "exit_cost_eur": 0.0,
     "total_cost_eur": 3.2003192322427725,
@@ -288,6 +288,10 @@
       {
         "time": "2026-12-15T16:30:00+00:00",
         "equity_eur": 9977.829535686104
+      },
+      {
+        "time": "2026-12-15T18:15:00+00:00",
+        "equity_eur": 9977.142145465183
       }
     ],
     "reference_history": [
@@ -322,10 +326,14 @@
       {
         "time": "2026-12-15T16:30:00+00:00",
         "equity_eur": 7975.5880740743705
+      },
+      {
+        "time": "2026-12-15T18:15:00+00:00",
+        "equity_eur": 7976.327862464525
       }
     ],
-    "reference_return_pct": -0.3051490740703655,
-    "core_excess_return_pct": 0.0280182701466515,
+    "reference_return_pct": -0.29590171919343655,
+    "core_excess_return_pct": 0.010178537508204499,
     "comparison_status": "same_timestamp"
   },
   "live_validation": {
@@ -333,103 +341,103 @@
     "quality": {
       "GLD": {
         "status": "fresh",
-        "completed": 1764,
+        "completed": 1771,
         "invalid": 52,
         "invalid_fx": 52,
         "fx_missing_first": "2026-09-09T13:30:00+00:00",
         "fx_missing_last": "2026-09-10T19:45:00+00:00",
         "invalid_ohlc": 0,
-        "latest": "2026-12-15T16:15:00+00:00"
+        "latest": "2026-12-15T18:00:00+00:00"
       },
       "SLV": {
         "status": "fresh",
-        "completed": 1764,
+        "completed": 1771,
         "invalid": 52,
         "invalid_fx": 52,
         "fx_missing_first": "2026-09-09T13:30:00+00:00",
         "fx_missing_last": "2026-09-10T19:45:00+00:00",
         "invalid_ohlc": 0,
-        "latest": "2026-12-15T16:15:00+00:00"
+        "latest": "2026-12-15T18:00:00+00:00"
       },
       "SPY": {
         "status": "fresh",
-        "completed": 1764,
+        "completed": 1771,
         "invalid": 52,
         "invalid_fx": 52,
         "fx_missing_first": "2026-09-09T13:30:00+00:00",
         "fx_missing_last": "2026-09-10T19:45:00+00:00",
         "invalid_ohlc": 0,
-        "latest": "2026-12-15T16:15:00+00:00"
+        "latest": "2026-12-15T18:00:00+00:00"
       },
       "QQQ": {
         "status": "fresh",
-        "completed": 1764,
+        "completed": 1771,
         "invalid": 52,
         "invalid_fx": 52,
         "fx_missing_first": "2026-09-09T13:30:00+00:00",
         "fx_missing_last": "2026-09-10T19:45:00+00:00",
         "invalid_ohlc": 0,
-        "latest": "2026-12-15T16:15:00+00:00"
+        "latest": "2026-12-15T18:00:00+00:00"
       },
       "NVDA": {
         "status": "fresh",
-        "completed": 1764,
+        "completed": 1771,
         "invalid": 52,
         "invalid_fx": 52,
         "fx_missing_first": "2026-09-09T13:30:00+00:00",
         "fx_missing_last": "2026-09-10T19:45:00+00:00",
         "invalid_ohlc": 0,
-        "latest": "2026-12-15T16:15:00+00:00"
+        "latest": "2026-12-15T18:00:00+00:00"
       },
       "TSLA": {
         "status": "fresh",
-        "completed": 1764,
+        "completed": 1771,
         "invalid": 52,
         "invalid_fx": 52,
         "fx_missing_first": "2026-09-09T13:30:00+00:00",
         "fx_missing_last": "2026-09-10T19:45:00+00:00",
         "invalid_ohlc": 0,
-        "latest": "2026-12-15T16:15:00+00:00"
+        "latest": "2026-12-15T18:00:00+00:00"
       },
       "MSFT": {
         "status": "fresh",
-        "completed": 1764,
+        "completed": 1771,
         "invalid": 52,
         "invalid_fx": 52,
         "fx_missing_first": "2026-09-09T13:30:00+00:00",
         "fx_missing_last": "2026-09-10T19:45:00+00:00",
         "invalid_ohlc": 0,
-        "latest": "2026-12-15T16:15:00+00:00"
+        "latest": "2026-12-15T18:00:00+00:00"
       },
       "AAPL": {
         "status": "fresh",
-        "completed": 1764,
+        "completed": 1771,
         "invalid": 52,
         "invalid_fx": 52,
         "fx_missing_first": "2026-09-09T13:30:00+00:00",
         "fx_missing_last": "2026-09-10T19:45:00+00:00",
         "invalid_ohlc": 0,
-        "latest": "2026-12-15T16:15:00+00:00"
+        "latest": "2026-12-15T18:00:00+00:00"
       },
       "USO": {
         "status": "fresh",
-        "completed": 1764,
+        "completed": 1771,
         "invalid": 52,
         "invalid_fx": 52,
         "fx_missing_first": "2026-09-09T13:30:00+00:00",
         "fx_missing_last": "2026-09-10T19:45:00+00:00",
         "invalid_ohlc": 0,
-        "latest": "2026-12-15T16:15:00+00:00"
+        "latest": "2026-12-15T18:00:00+00:00"
       },
       "BTC-USD": {
         "status": "fresh",
-        "completed": 6882,
+        "completed": 6889,
         "invalid": 0,
         "invalid_fx": 0,
         "fx_missing_first": null,
         "fx_missing_last": null,
         "invalid_ohlc": 0,
-        "latest": "2026-12-15T16:15:00+00:00"
+        "latest": "2026-12-15T18:00:00+00:00"
       }
     },
     "benchmark_initialized": true,
@@ -458,81 +466,81 @@
     "scanner": [
       {
         "asset": "GLD",
-        "as_of": "2026-12-15T16:15:00+00:00",
-        "price_usd": 338.57000732421875,
-        "age_minutes": 18.696680083333334,
+        "as_of": "2026-12-15T18:00:00+00:00",
+        "price_usd": 341.0199890136719,
+        "age_minutes": 20.641678866666666,
         "signals": [],
         "status": "recent"
       },
       {
         "asset": "SLV",
-        "as_of": "2026-12-15T16:15:00+00:00",
-        "price_usd": 38.77000045776367,
-        "age_minutes": 18.697267533333335,
+        "as_of": "2026-12-15T18:00:00+00:00",
+        "price_usd": 39.060001373291016,
+        "age_minutes": 20.64224665,
         "signals": [],
         "status": "recent"
       },
       {
         "asset": "SPY",
-        "as_of": "2026-12-15T16:15:00+00:00",
-        "price_usd": 695.5900268554688,
-        "age_minutes": 18.697849016666666,
+        "as_of": "2026-12-15T18:00:00+00:00",
+        "price_usd": 694.0599975585938,
+        "age_minutes": 20.642823533333335,
         "signals": [],
         "status": "recent"
       },
       {
         "asset": "QQQ",
-        "as_of": "2026-12-15T16:15:00+00:00",
-        "price_usd": 634.6035766601562,
-        "age_minutes": 18.69843298333333,
+        "as_of": "2026-12-15T18:00:00+00:00",
+        "price_usd": 633.6326293945312,
+        "age_minutes": 20.643394049999998,
         "signals": [],
         "status": "recent"
       },
       {
         "asset": "NVDA",
-        "as_of": "2026-12-15T16:15:00+00:00",
-        "price_usd": 121.51000213623047,
-        "age_minutes": 18.699026583333332,
+        "as_of": "2026-12-15T18:00:00+00:00",
+        "price_usd": 121.25399780273438,
+        "age_minutes": 20.64398333333333,
         "signals": [],
         "status": "recent"
       },
       {
         "asset": "TSLA",
-        "as_of": "2026-12-15T16:15:00+00:00",
-        "price_usd": 369.2200012207031,
-        "age_minutes": 18.699603266666667,
+        "as_of": "2026-12-15T18:00:00+00:00",
+        "price_usd": 369.17999267578125,
+        "age_minutes": 20.644538533333332,
         "signals": [],
         "status": "recent"
       },
       {
         "asset": "MSFT",
-        "as_of": "2026-12-15T16:15:00+00:00",
-        "price_usd": 427.2300109863281,
-        "age_minutes": 18.700217533333333,
+        "as_of": "2026-12-15T18:00:00+00:00",
+        "price_usd": 423.67999267578125,
+        "age_minutes": 20.645137033333334,
         "signals": [],
         "status": "recent"
       },
       {
         "asset": "AAPL",
-        "as_of": "2026-12-15T16:15:00+00:00",
-        "price_usd": 330.6050109863281,
-        "age_minutes": 18.70082405,
+        "as_of": "2026-12-15T18:00:00+00:00",
+        "price_usd": 329.6900939941406,
+        "age_minutes": 20.645734366666666,
         "signals": [],
         "status": "recent"
       },
       {
         "asset": "USO",
-        "as_of": "2026-12-15T16:15:00+00:00",
-        "price_usd": 127.4749984741211,
-        "age_minutes": 18.701426050000002,
+        "as_of": "2026-12-15T18:00:00+00:00",
+        "price_usd": 127.79000091552734,
+        "age_minutes": 20.64630406666667,
         "signals": [],
         "status": "recent"
       },
       {
         "asset": "BTC-USD",
-        "as_of": "2026-12-15T16:15:00+00:00",
-        "price_usd": 44858.109375,
-        "age_minutes": 18.702431233333336,
+        "as_of": "2026-12-15T18:00:00+00:00",
+        "price_usd": 45562.109375,
+        "age_minutes": 20.647276283333333,
         "signals": [],
         "status": "recent"
       }
@@ -544,14 +552,14 @@
         "rules": {
           "momentum": {
             "closed_trades": 43,
-            "return_pct": -11.735108010285211,
-            "drawdown_pct": -11.840845558420332,
+            "return_pct": -11.730904950847055,
+            "drawdown_pct": -11.836647534066792,
             "halted": true
           },
           "breakout": {
             "closed_trades": 30,
-            "return_pct": -9.005597144485588,
-            "drawdown_pct": -9.037378259464157,
+            "return_pct": -9.006469814873451,
+            "drawdown_pct": -9.038250625059241,
             "halted": false
           },
           "reversion": {
@@ -573,14 +581,14 @@
         "rules": {
           "momentum": {
             "closed_trades": 43,
-            "return_pct": -11.735108010285211,
-            "drawdown_pct": -11.840845558420332,
+            "return_pct": -11.730904950847055,
+            "drawdown_pct": -11.836647534066792,
             "halted": true
           },
           "breakout": {
             "closed_trades": 32,
-            "return_pct": -8.185352593499717,
-            "drawdown_pct": -9.085231638463565,
+            "return_pct": -8.186233130339893,
+            "drawdown_pct": -9.086103545126822,
             "halted": false
           },
           "reversion": {
@@ -602,14 +610,14 @@
         "rules": {
           "momentum": {
             "closed_trades": 43,
-            "return_pct": -11.735108010285211,
-            "drawdown_pct": -11.840845558420332,
+            "return_pct": -11.730904950847055,
+            "drawdown_pct": -11.836647534066792,
             "halted": true
           },
           "breakout": {
             "closed_trades": 37,
-            "return_pct": -10.000509564144433,
-            "drawdown_pct": -10.031943191530246,
+            "return_pct": -10.003472678878367,
+            "drawdown_pct": -10.034905271353377,
             "halted": true
           },
           "reversion": {
@@ -631,19 +639,19 @@
         "rules": {
           "momentum": {
             "closed_trades": 43,
-            "return_pct": -11.735108010285211,
-            "drawdown_pct": -11.840845558420332,
+            "return_pct": -11.730904950847055,
+            "drawdown_pct": -11.836647534066792,
             "halted": true
           },
           "breakout": {
             "closed_trades": 37,
-            "return_pct": -10.000509564144433,
-            "drawdown_pct": -10.031943191530246,
+            "return_pct": -10.003472678878367,
+            "drawdown_pct": -10.034905271353377,
             "halted": true
           },
           "reversion": {
             "closed_trades": 13,
-            "return_pct": 1.4252161188478496,
+            "return_pct": 1.4261801744109848,
             "drawdown_pct": -1.3218549595645057,
             "halted": false
           },
@@ -662,42 +670,42 @@
     {
       "book": "Core",
       "asset": "GLD",
-      "price_eur": 314.8700929234106,
-      "net_value_eur": 393.93024110121996,
-      "pnl_eur": 0.028833121247032523,
-      "time": "2026-12-15T16:30:00+00:00"
+      "price_eur": 316.39834065465766,
+      "net_value_eur": 395.84221372346263,
+      "pnl_eur": 1.9408057434897046,
+      "time": "2026-12-15T18:15:00+00:00"
     },
     {
       "book": "Core",
       "asset": "SLV",
-      "price_eur": 36.0560988353781,
-      "net_value_eur": 210.01788825315575,
-      "pnl_eur": 1.410558434138352,
-      "time": "2026-12-15T16:30:00+00:00"
+      "price_eur": 36.239868684009785,
+      "net_value_eur": 211.0883023240302,
+      "pnl_eur": 2.480972505012801,
+      "time": "2026-12-15T18:15:00+00:00"
     },
     {
       "book": "Core",
       "asset": "SPY",
-      "price_eur": 646.8986964425424,
-      "net_value_eur": 509.4579082366866,
-      "pnl_eur": -12.089483188035103,
-      "time": "2026-12-15T16:30:00+00:00"
+      "price_eur": 643.9488552488073,
+      "net_value_eur": 507.13479345464253,
+      "pnl_eur": -14.412597970079162,
+      "time": "2026-12-15T18:15:00+00:00"
     },
     {
       "book": "Core",
       "asset": "QQQ",
-      "price_eur": 590.1813002625607,
-      "net_value_eur": 349.03317649095686,
-      "pnl_eur": -8.20865888466966,
-      "time": "2026-12-15T16:30:00+00:00"
+      "price_eur": 587.884343979144,
+      "net_value_eur": 347.67475671807495,
+      "pnl_eur": -9.567078657551576,
+      "time": "2026-12-15T18:15:00+00:00"
     },
     {
       "book": "Core",
       "asset": "USO",
-      "price_eur": 118.55174335191904,
-      "net_value_eur": 117.95057698987753,
-      "pnl_eur": -3.311713796578445,
-      "time": "2026-12-15T16:30:00+00:00"
+      "price_eur": 118.56356091873856,
+      "net_value_eur": 117.96233463076554,
+      "pnl_eur": -3.299956155690438,
+      "time": "2026-12-15T18:15:00+00:00"
     }
   ],
   "release_readiness": {
