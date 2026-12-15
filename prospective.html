@@ -9,8 +9,9 @@ for(const o of filled){const p=s.books[o.book]?.positions?.[o.asset];const m=d.p
 document.getElementById('trade-status').textContent=filled.length+' filled orders | Tactical positions: '+d.books.Tactical.positions+' | System decision: '+d.decision;
 }).catch(e=>document.getElementById('trade-status').textContent=e.message);
 const valuation=d.synchronized_risk?.status==='ok'?d.synchronized_risk.time:null;
+const lastCoreMark=d.books?.Core?.last_mark;
 const valuationAge=valuation?Math.max(0,Math.floor((Date.now()-Date.parse(valuation))/60000)):null;
-document.getElementById('status').textContent=(valuation?'Valuation UTC: '+valuation+' | Age: '+valuationAge+' min'+(valuationAge>60?' (historical / not fresh)':''):'Synchronized valuation unavailable')+' | Observations: '+d.observations+' | Pending: '+d.orders.pending+' | Filled: '+d.orders.filled+' | Expired: '+d.orders.expired;
+document.getElementById('status').textContent=(valuation?'Valuation UTC: '+valuation+' | Age: '+valuationAge+' min'+(valuationAge>60?' (historical / not fresh)':''):'Synchronized valuation unavailable | Last Core mark UTC: '+(lastCoreMark??'unknown')+' (historical; not a current valuation)')+' | Observations: '+d.observations+' | Pending: '+d.orders.pending+' | Filled: '+d.orders.filled+' | Expired: '+d.orders.expired;
 for(const [name,b] of Object.entries(d.books)){const tr=document.createElement('tr');for(const v of [name,money(b.equity_eur),b.return_pct.toFixed(2)+'%',b.drawdown_pct.toFixed(2)+'%',b.positions]){const td=document.createElement('td');td.textContent=v;tr.append(td)}document.getElementById('books').append(tr)}
 document.getElementById('reference').textContent=d.reference?'Net Core reference: '+money(d.reference.equity)+' | '+d.reference.time:'Net reference: awaiting eligible observation';
 const td=d.tactical_diagnostics;
