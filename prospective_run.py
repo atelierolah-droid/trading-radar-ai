@@ -9,7 +9,7 @@ from prospective_cycle import load_state,save_state,cycle,net_reference
 from prospective_market import execute
 from prospective_dashboard import report
 from prospective import record,FEE,COST
-from prospective_signals import tactical_signals
+from prospective_signals import tactical_diagnostics
 from prospective_performance import performance
 from prospective_live import validate_frames
 from prospective_reliability import retry,health
@@ -80,8 +80,8 @@ def main():
     output['live_validation']={'version':'0.9.4','quality':quality,'benchmark_initialized':bool(s.get('reference')),'virtual_fills':output['orders']['filled']}
     output['strategy_audit']=strategy_audit(s)
     output['reliability']=health(quality,errors,tactical.ASSETS)
-    candidates=tactical_signals(tr,frames,issued)
-    output['tactical_diagnostics']={'status':tr.get('status'),'selected':tr.get('selected','NO TRADE'),'reason':tr.get('reason'),'global_block':s['global_block'],'scanner':tr.get('scanner',[]),'eligible_signals':candidates,'training':[{ 'selected':f['selected'],'rules':{k:{m:v[m] for m in ('closed_trades','return_pct','drawdown_pct','halted')} for k,v in f['training'].items()}} for f in tr.get('folds',[])], 'scope':'Diagnostic only; no risk or signal changes'}
+    candidates,asset_diagnostics=tactical_diagnostics(tr,frames,issued)
+    output['tactical_diagnostics']={'status':tr.get('status'),'selected':tr.get('selected','NO TRADE'),'reason':tr.get('reason'),'global_block':s['global_block'],'scanner':tr.get('scanner',[]),'eligible_signals':candidates,'asset_diagnostics':asset_diagnostics,'training':[{ 'selected':f['selected'],'rules':{k:{m:v[m] for m in ('closed_trades','return_pct','drawdown_pct','halted')} for k,v in f['training'].items()}} for f in tr.get('folds',[])], 'scope':'Diagnostic only; no risk or signal changes'}
     output['position_marks']=[]
     if synced.get('status')=='ok' and synced.get('bar_open_time'):
         t=pd.Timestamp(synced['bar_open_time'])
