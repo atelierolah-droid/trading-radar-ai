@@ -79,7 +79,7 @@ def main():
     output['performance']=performance(s,synced)
     output['live_validation']={'version':'0.9.4','quality':quality,'benchmark_initialized':bool(s.get('reference')),'virtual_fills':output['orders']['filled']}
     output['strategy_audit']=strategy_audit(s)
-    output['reliability']=health(quality,errors,tactical.ASSETS)
+    output['reliability']=health(quality,errors,tactical.ASSETS,issued)
     candidates,asset_diagnostics=tactical_diagnostics(tr,frames,issued)
     output['tactical_diagnostics']={'status':tr.get('status'),'selected':tr.get('selected','NO TRADE'),'reason':tr.get('reason'),'global_block':s['global_block'],'scanner':tr.get('scanner',[]),'eligible_signals':candidates,'asset_diagnostics':asset_diagnostics,'training':[{ 'selected':f['selected'],'rules':{k:{m:v[m] for m in ('closed_trades','return_pct','drawdown_pct','halted')} for k,v in f['training'].items()}} for f in tr.get('folds',[])], 'scope':'Diagnostic only; no risk or signal changes'}
     output['position_marks']=[]
