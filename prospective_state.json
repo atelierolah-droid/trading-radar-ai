@@ -2954,6 +2954,46 @@
       "previous": "2c4ee78f7dce031f0574bc162a633c116c67f96a5f740407b6f5d112345c21e1",
       "state_hash": "999e20932dce037c9fedd8fe68bf9bf467f8677b47c24b2e056372ab2815ce26",
       "hash": "be02483e3d2ac702d9005d92c065a9273b2336cde0595545165ed1454efde9df"
+    },
+    {
+      "event": "global_mark",
+      "time": "2026-12-15T16:30:00+00:00",
+      "equity": 9977.829535686104,
+      "previous": "be02483e3d2ac702d9005d92c065a9273b2336cde0595545165ed1454efde9df",
+      "state_hash": "999e20932dce037c9fedd8fe68bf9bf467f8677b47c24b2e056372ab2815ce26",
+      "hash": "a42f22b950b5fe141d9e63f9da8e2e7116e6a5414a653bd828c1496cf1685c69"
+    },
+    {
+      "event": "global_gate",
+      "time": "2026-12-15T16:48:55.824232+00:00",
+      "blocked": false,
+      "previous": "a42f22b950b5fe141d9e63f9da8e2e7116e6a5414a653bd828c1496cf1685c69",
+      "state_hash": "999e20932dce037c9fedd8fe68bf9bf467f8677b47c24b2e056372ab2815ce26",
+      "hash": "4a88d41845152575f2bf33abda496f2e0eeaa38e8c2cc1d08380f7c8ca320558"
+    },
+    {
+      "event": "signal_cycle",
+      "time": "2026-12-15T16:48:55.824232+00:00",
+      "previous": "4a88d41845152575f2bf33abda496f2e0eeaa38e8c2cc1d08380f7c8ca320558",
+      "state_hash": "999e20932dce037c9fedd8fe68bf9bf467f8677b47c24b2e056372ab2815ce26",
+      "hash": "069c383bed6dcaf777a2a870670fd83af54197564c4ec2be5a69539b7430047f"
+    },
+    {
+      "event": "provider_diagnostic",
+      "time": "2026-12-15T16:48:55.824232+00:00",
+      "errors": {},
+      "tactical_status": "ok",
+      "previous": "069c383bed6dcaf777a2a870670fd83af54197564c4ec2be5a69539b7430047f",
+      "state_hash": "999e20932dce037c9fedd8fe68bf9bf467f8677b47c24b2e056372ab2815ce26",
+      "hash": "d6ed58eeb84b7ffbf5dafdd174cfa94fe274a3c7de8695911628fca8cd05121d"
+    },
+    {
+      "event": "global_mark",
+      "time": "2026-12-15T16:30:00+00:00",
+      "equity": 9977.829535686104,
+      "previous": "d6ed58eeb84b7ffbf5dafdd174cfa94fe274a3c7de8695911628fca8cd05121d",
+      "state_hash": "999e20932dce037c9fedd8fe68bf9bf467f8677b47c24b2e056372ab2815ce26",
+      "hash": "2e0b29c7c5102d053a6c0c07074545db0be0089707babb7ec7fe52050ae4e9f2"
     }
   ],
   "global_mark": {
