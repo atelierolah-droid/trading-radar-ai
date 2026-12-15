@@ -31,23 +31,35 @@ def weekly_core(s, data, issued, session_close):
             signals.append(dict(asset=a,distance=distance,signal="BUY"))
     return signals
 
-def tactical_signals(report, frames, issued):
+def tactical_diagnostics(report, frames, issued):
     now=pd.Timestamp(timestamp(issued))
     rule=report.get("selected","NO TRADE")
-    if report.get("status")!="ok" or rule not in tactical.RULES[:-1]:
-        return []
-    if set(frames)!=set(tactical.ASSETS): return []
-    end=pd.Timestamp(report["end"])
-    if end.tzinfo is None or end>now or now-end>pd.Timedelta(days=4): return []
+    results={}
     signals=[]
-    for a,f in frames.items():
-        if f.empty or not f.index.is_unique or not f.index.is_monotonic_increasing: continue
-        t=f.index[-1]+pd.Timedelta(minutes=15)
-        if not pd.Timedelta(minutes=15)<=now-t<=pd.Timedelta(minutes=60): continue
-        if end>t: continue  # selection must predate or coincide with signal observation
-        r=f.iloc[-1]
-        if r[rule]!=1 or not math.isfinite(r.strength) or not math.isfinite(r.fx) or r.fx<=0: continue
-        distance=float(2*r.atr/r.fx)
-        if math.isfinite(distance) and 0<distance<float(r.Close/r.fx):
-            signals.append(dict(asset=a,distance=distance,signal="BUY",strength=float(r.strength)))
-    return sorted(signals,key=lambda x:x["strength"],reverse=True)
+    for a in tactical.ASSETS:
+        reason=None
+        f=frames.get(a)
+        if report.get("status")!="ok": reason="selection_unavailable"
+        elif rule not in tactical.RULES[:-1]: reason="no_eligible_strategy"
+        elif set(frames)!=set(tactical.ASSETS): reason="incomplete_universe"
+        else:
+            end=pd.Timestamp(report["end"])
+            if end.tzinfo is None or end>now or now-end>pd.Timedelta(days=4): reason="selection_stale_or_future"
+            elif f.empty or not f.index.is_unique or not f.index.is_monotonic_increasing: reason="invalid_frame"
+            else:
+                t=f.index[-1]+pd.Timedelta(minutes=15)
+                r=f.iloc[-1]
+                if not pd.Timedelta(minutes=15)<=now-t<=pd.Timedelta(minutes=60): reason="bar_not_fresh"
+                elif end>t: reason="selection_after_signal"
+                elif r[rule]!=1: reason="strategy_filter_not_met"
+                elif not math.isfinite(r.strength) or not math.isfinite(r.fx) or r.fx<=0: reason="invalid_strength_or_fx"
+                else:
+                    distance=float(2*r.atr/r.fx)
+                    if math.isfinite(distance) and 0<distance<float(r.Close/r.fx):
+                        signals.append(dict(asset=a,distance=distance,signal="BUY",strength=float(r.strength)))
+                    else: reason="invalid_stop_distance"
+        results[a]={"eligible":reason is None,"reason":reason or "signal_eligible","rule":rule}
+    return sorted(signals,key=lambda x:x["strength"],reverse=True),results
+
+def tactical_signals(report, frames, issued):
+    return tactical_diagnostics(report,frames,issued)[0]
