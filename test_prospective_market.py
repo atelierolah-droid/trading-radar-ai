@@ -170,3 +170,15 @@ class CashBenchmarkTests(unittest.TestCase):
         p=performance(s,{"status":"ok","equity_eur":s["books"]["Core"]["cash"]+2000})
         self.assertEqual(p["comparison_status"],"unavailable")
         self.assertIsNone(p["core_excess_return_pct"])
+
+
+class SessionHealthTests(unittest.TestCase):
+    def test_closed_and_open_staleness(self):
+        from prospective_reliability import health
+        q={"GLD":{"status":"stale_or_invalid"}}
+        self.assertEqual(health(q,{},["GLD"],"2026-12-15T23:00:00Z")["status"],"waiting_for_market")
+        self.assertEqual(health(q,{},["GLD"],"2026-12-15T17:00:00Z")["status"],"degraded")
+    def test_continuous_market_stale(self):
+        from prospective_reliability import health
+        q={"BTC-USD":{"status":"stale_or_invalid"}}
+        self.assertEqual(health(q,{},["BTC-USD"],"2026-12-15T23:00:00Z")["status"],"degraded")
