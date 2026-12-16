@@ -86,3 +86,20 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(result["time"],s["books"]["Core"]["last_mark"])
         self.assertEqual(result["bar_open_time"],"2026-12-14T14:30:00+00:00")
         self.assertEqual(s["journal"][-1]["time"],result["time"])
+
+    def test_performance_delayed_fill_history(self):
+        from prospective_performance import performance
+        from prospective_audit import synchronized_risk
+        s=initial()
+        queue(s,"Core","GLD","2026-12-14T12:00:00+00:00",5,"BUY")
+        early="2026-12-14T14:00:00+00:00"
+        late="2026-12-14T15:41:00+00:00"
+        synchronized_risk(s,{},early)
+        synchronized_risk(s,{},late)
+        self.assertTrue(fill(s,s["orders"][0]["id"],"2026-12-14T15:00:00+00:00",100,{}))
+        record(s,dict(event="global_mark",time="2026-12-14T15:00:00+00:00",equity=9999.))
+        before=len(s["journal"])
+        p=performance(s,{"status":"unavailable"})
+        self.assertEqual([x["time"] for x in p["history"]],[early,"2026-12-14T15:00:00+00:00"])
+        self.assertEqual([x["time"] for x in p["history_exclusions"]],[late])
+        self.assertEqual(len(s["journal"]),before)
