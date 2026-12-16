@@ -15,7 +15,22 @@ def performance(s, synced):
             exit_cost+=o["qty"]*x["price"]*(1-(1-FEE)*(1-COST))
     realized=sum(x["pnl"] for e in s["journal"] for x in e.get("exits",[]))
     realized+=sum(e["pnl_eur"] for e in s["journal"] if e["event"]=="paper_exit")
-    points={e["time"]:e["equity"] for e in s["journal"] if e["event"]=="global_mark"}
+    # Cash-only observations made before a delayed fill must not appear
+    # after that fill's effective market timestamp in the valuation chart.
+    # Preserve the original journal; expose excluded observations for audit.
+    first_fill=min((timestamp(o["bar_time"]) for o in fills),default=None)
+    points={}
+    excluded=[]
+    seen_fill=False
+    for e in s["journal"]:
+        if e["event"]=="paper_fill":
+            seen_fill=True
+        if e["event"]!="global_mark":
+            continue
+        if not seen_fill and first_fill is not None and timestamp(e["time"])>=first_fill:
+            excluded.append({"time":e["time"],"equity_eur":e["equity"],"reason":"pre_fill_observation_after_effective_fill_time"})
+            continue
+        points[e["time"]]=e["equity"]
     history=[{"time":t,"equity_eur":points[t]} for t in sorted(points,key=timestamp)]
     ref=s.get("reference")
     core=s["books"]["Core"]
@@ -24,7 +39,7 @@ def performance(s, synced):
     core_equity=core["cash"] if not core["positions"] else core.get("last_equity")
     return {"status":synced["status"],"net_return_pct":100*(synced["equity_eur"]/10000-1) if synced["status"]=="ok" else None,
             "drawdown_pct":synced.get("drawdown_pct"),"entry_cost_eur":entry_cost,
-            "exit_cost_eur":exit_cost,"total_cost_eur":entry_cost+exit_cost,"realized_pnl_eur":realized,"fills":len(fills),"history":history,
+            "exit_cost_eur":exit_cost,"total_cost_eur":entry_cost+exit_cost,"realized_pnl_eur":realized,"fills":len(fills),"history":history,"history_exclusions":excluded,
             "reference_history":[{"time":e["time"],"equity_eur":e["equity"]} for e in s["journal"] if e["event"]=="reference_mark"],
             "reference_return_pct":100*(ref["equity"]/8000-1) if ref else None,
             "core_excess_return_pct":100*(core_equity-ref["equity"])/8000 if comparable else None,
