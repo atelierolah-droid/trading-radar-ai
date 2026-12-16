@@ -182,3 +182,16 @@ class SessionHealthTests(unittest.TestCase):
         from prospective_reliability import health
         q={"BTC-USD":{"status":"stale_or_invalid"}}
         self.assertEqual(health(q,{},["BTC-USD"],"2026-12-15T23:00:00Z")["status"],"degraded")
+
+    def test_invalid_latest_even_when_closed(self):
+        from prospective_reliability import health
+        from prospective_live import validate_frames
+        f=pd.DataFrame({"Open":[100],"High":[99],"Low":[98],"Close":[100],"fx":[1]},index=pd.to_datetime(["2026-12-15T20:45Z"]))
+        _,q=validate_frames({"GLD":f},"2026-12-15T23:00:00Z")
+        h=health(q,{},["GLD"],"2026-12-15T23:00:00Z")
+        self.assertEqual(h["status"],"degraded")
+        self.assertEqual(h["session_diagnostics"]["GLD"],"invalid_latest_bar")
+
+    def test_stale_without_clock_is_degraded(self):
+        from prospective_reliability import health
+        self.assertEqual(health({"GLD":{"status":"stale_or_invalid"}},{},["GLD"])["status"],"degraded")
