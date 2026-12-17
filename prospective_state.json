@@ -48,8 +48,8 @@
       "risk_day": "2026-12-17",
       "day_start_equity": 7990.336906480985,
       "daily_block": false,
-      "last_mark": "2026-12-17T20:30:00+00:00",
-      "last_equity": 8027.332647638216
+      "last_mark": "2026-12-17T21:00:00+00:00",
+      "last_equity": 8027.865655668047
     },
     "Tactical": {
       "cash": 2000.0,
@@ -5267,6 +5267,43 @@
       "previous": "691a51f671b8b130b121d6a2054432acc53eec972760b8319db4bc386fa9159b",
       "state_hash": "93944a308820daacaf1486fedefb1591fded071facaf7f5b20316c02c5082de1",
       "hash": "5d43e1eb56493a01990af5bed9e4b45395be25ee0305e25e6d5251e49d78762a"
+    },
+    {
+      "event": "global_gate",
+      "time": "2026-12-17T21:52:45.121592+00:00",
+      "blocked": true,
+      "previous": "5d43e1eb56493a01990af5bed9e4b45395be25ee0305e25e6d5251e49d78762a",
+      "state_hash": "4b8f2a74a580deaa2ca6f6ce37ada3b0c70fe89837ce7877aaef6136b7a1ce62",
+      "hash": "01ec8581c60329fad355e29c70c52aa089627c0aa09e32db97e82bd2fe9d388a"
+    },
+    {
+      "event": "mark",
+      "book": "Core",
+      "time": "2026-12-17T20:45:00+00:00",
+      "equity": 8026.299293367152,
+      "exits": [],
+      "previous": "01ec8581c60329fad355e29c70c52aa089627c0aa09e32db97e82bd2fe9d388a",
+      "state_hash": "f658000d65882fc6c77a376b375cbb47f9e5f66ae5f9f48d9fe66ac19295f68b",
+      "hash": "58678aeb08fc39c332f66057aadd704fda339acb5cf81ac47c1306ca079dc29e"
+    },
+    {
+      "event": "mark",
+      "book": "Core",
+      "time": "2026-12-17T21:00:00+00:00",
+      "equity": 8027.865655668047,
+      "exits": [],
+      "previous": "58678aeb08fc39c332f66057aadd704fda339acb5cf81ac47c1306ca079dc29e",
+      "state_hash": "1bbabe48be02f9531f8a96ffc848f6c54a0bdab2e77a940a2f1d3a93ba775eb2",
+      "hash": "a172e334794f3cabbf2f0979f958374b150b5a16d6ded6b9a7dbdd44ebf6fc26"
+    },
+    {
+      "event": "provider_diagnostic",
+      "time": "2026-12-17T21:52:45.121592+00:00",
+      "errors": {},
+      "tactical_status": "ok",
+      "previous": "a172e334794f3cabbf2f0979f958374b150b5a16d6ded6b9a7dbdd44ebf6fc26",
+      "state_hash": "1bbabe48be02f9531f8a96ffc848f6c54a0bdab2e77a940a2f1d3a93ba775eb2",
+      "hash": "78f5f52511540cd72678a02039d481a724d018e00c1f23bcc712e94d1000e741"
     }
   ],
   "global_mark": {
@@ -5280,7 +5317,7 @@
     "drawdown_pct": 0.01400304960008647,
     "halted": false
   },
-  "global_block": false,
+  "global_block": true,
   "reference": {
     "cash": 6000.0,
     "qty": {
