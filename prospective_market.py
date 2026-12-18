@@ -3,6 +3,13 @@ import pandas as pd
 import math
 from prospective import verify,fill,mark,expire,timestamp
 
+def trailing_distances(s, book):
+    # Reuse the validated entry risk distance in EUR; never widen a stop.
+    # mark evaluates the existing stop first and ratchets only at bar close.
+    return {a: next(o["distance"] for o in reversed(s["orders"])
+                    if o["book"]==book and o["asset"]==a and o["status"]=="filled")
+            for a in s["books"][book]["positions"]}
+
 def execute(s, frames, now, quality=None):
     verify(s)
     end=pd.Timestamp(timestamp(now))
@@ -32,7 +39,7 @@ def execute(s, frames, now, quality=None):
             # Existing positions are evaluated first; use adverse observed low for stop breaches.
             adverse={a:min(opens[a],float(rows[a].Low/rows[a].fx)) if float(rows[a].Low/rows[a].fx)<=v["stop"] else closes[a] for a,v in b["positions"].items()}
             if b["positions"]:
-                mark(s,book,closed,adverse,{})
+                mark(s,book,closed,adverse,trailing_distances(s,book))
                 # No new entries on a bar already used for risk evaluation.
                 continue
             for o in pending:
@@ -41,6 +48,6 @@ def execute(s, frames, now, quality=None):
                 fill(s,o["id"],opened,opens[o["asset"]],opens)
             if b["positions"]:
                 adverse={a:min(opens[a],float(rows[a].Low/rows[a].fx)) if float(rows[a].Low/rows[a].fx)<=v["stop"] else closes[a] for a,v in b["positions"].items()}
-                mark(s,book,closed,adverse,{})
+                mark(s,book,closed,adverse,trailing_distances(s,book))
     expire(s,now)
     return s
