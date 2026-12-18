@@ -195,3 +195,24 @@ class SessionHealthTests(unittest.TestCase):
     def test_stale_without_clock_is_degraded(self):
         from prospective_reliability import health
         self.assertEqual(health({"GLD":{"status":"stale_or_invalid"}},{},["GLD"])["status"],"degraded")
+
+
+class TrailingExecutionTests(unittest.TestCase):
+    def test_close_ratchet_next_bar_stop_and_replay(self):
+        s=initial()
+        queue(s,"Core","GLD","2026-12-14T12:00:00+00:00",5,"BUY")
+        self.assertTrue(fill(s,s["orders"][0]["id"],"2026-12-14T14:30:00+00:00",100,{}))
+        mark(s,"Core","2026-12-14T14:45:00+00:00",{"GLD":100},{})
+        f=pd.DataFrame({"Open":[100,110],"Close":[110,108],"Low":[96,104],"High":[112,111],"fx":[1,1]},index=pd.date_range("2026-12-14T14:45Z",periods=2,freq="15min"))
+        execute(s,{"GLD":f},"2026-12-14T15:15:00+00:00")
+        self.assertEqual(s["books"]["Core"]["positions"]["GLD"]["stop"],105)
+        execute(s,{"GLD":f},"2026-12-14T15:30:00+00:00")
+        self.assertFalse(s["books"]["Core"]["positions"])
+        exits=[x for e in s["journal"] for x in e.get("exits",[])]
+        self.assertEqual(len(exits),1)
+        self.assertEqual(exits[0]["reason"],"stop")
+        self.assertEqual(exits[0]["price"],104)
+        n=len(s["journal"])
+        execute(s,{"GLD":f},"2026-12-14T15:30:00+00:00")
+        self.assertEqual(len(s["journal"]),n)
+        verify(s)
