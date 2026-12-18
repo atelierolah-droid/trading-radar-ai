@@ -1,6 +1,6 @@
 {
   "version": "0.2",
-  "updated": "2026-12-18T22:51:31.571458+00:00",
+  "updated": "2026-12-18T23:15:26.994127+00:00",
   "portfolio": {
     "cash_eur": 10000,
     "gold_oz": 0,
@@ -17,7 +17,7 @@
   },
   "spot": {
     "usd": 3657.75,
-    "timestamp": "2026-12-18T22:51:10Z"
+    "timestamp": "2026-12-18T23:15:10Z"
   },
   "fx": {
     "time": "2026-12-18T22:00:00+00:00",
@@ -14732,17 +14732,17 @@
     }
   ],
   "macro": {
-    "DFII10": {
+    "DFII10": null,
+    "DFF": {
       "date": "2026-12-17",
-      "value": 2.86
+      "value": 4.14
     },
-    "DFF": null,
-    "DTWEXBGS": {
-      "date": "2026-12-11",
-      "value": 125.1602
-    },
+    "DTWEXBGS": null,
     "CPIAUCSL": null,
-    "VIXCLS": null
+    "VIXCLS": {
+      "date": "2026-12-17",
+      "value": 20.38
+    }
   },
   "technical": {
     "status": "ok",
