@@ -7110,6 +7110,23 @@
       "previous": "d54bec3b7565478203ed62f35f5f5daa95daa1bdb55493ff4dc3cd49e65e4d5c",
       "state_hash": "33074785c29d355bffc8bc9e5323b7de7faca80e5e093347111a0232a83e9d99",
       "hash": "4db87f50e317aee08a6364a7ccd50d98fba72af9ab217b84ffbca9fd98ce25f1"
+    },
+    {
+      "event": "global_gate",
+      "time": "2026-12-20T15:51:14.210647+00:00",
+      "blocked": true,
+      "previous": "4db87f50e317aee08a6364a7ccd50d98fba72af9ab217b84ffbca9fd98ce25f1",
+      "state_hash": "33074785c29d355bffc8bc9e5323b7de7faca80e5e093347111a0232a83e9d99",
+      "hash": "5ca9c3b25653bf5c6ccbc65271142cad9198c53993d690e996f7306c99681f2f"
+    },
+    {
+      "event": "provider_diagnostic",
+      "time": "2026-12-20T15:51:14.210647+00:00",
+      "errors": {},
+      "tactical_status": "ok",
+      "previous": "5ca9c3b25653bf5c6ccbc65271142cad9198c53993d690e996f7306c99681f2f",
+      "state_hash": "33074785c29d355bffc8bc9e5323b7de7faca80e5e093347111a0232a83e9d99",
+      "hash": "9a2c868e9e9b1b941e77472d12e0b41e00a793ac84787c1cfdff7266b1825fed"
     }
   ],
   "global_mark": {
