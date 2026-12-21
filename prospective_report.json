@@ -40,7 +40,7 @@
     "expired": 0
   },
   "observations": 84,
-  "journal_hash": "ac0b496808bd6c422da99b38043f0d49bcfa395e6717c2dca34e54c7344bb68a",
+  "journal_hash": "62837c67ccb9b87f9be23752ef7b4c8feea03fa724525ca049994af3cf414ea0",
   "limitations": "Experimental paper simulation; no real orders. Equity reflects last completed mark.",
   "accounting_audit": {
     "Core": {
@@ -613,13 +613,13 @@
       "BTC-USD": {
         "status": "fresh",
         "latest_valid": true,
-        "completed": 7411,
+        "completed": 7416,
         "invalid": 0,
         "invalid_fx": 0,
         "fx_missing_first": null,
         "fx_missing_last": null,
         "invalid_ohlc": 0,
-        "latest": "2026-12-21T04:30:00+00:00"
+        "latest": "2026-12-21T05:45:00+00:00"
       }
     },
     "benchmark_initialized": true,
@@ -671,7 +671,7 @@
         "asset": "GLD",
         "as_of": "2026-12-18T20:45:00+00:00",
         "price_usd": 334.0199890136719,
-        "age_minutes": 3374.10127865,
+        "age_minutes": 3435.0874865833334,
         "signals": [],
         "status": "stale_or_closed"
       },
@@ -679,7 +679,7 @@
         "asset": "SLV",
         "as_of": "2026-12-18T20:45:00+00:00",
         "price_usd": 38.4900016784668,
-        "age_minutes": 3374.1018484,
+        "age_minutes": 3435.0883955666663,
         "signals": [],
         "status": "stale_or_closed"
       },
@@ -687,7 +687,7 @@
         "asset": "SPY",
         "as_of": "2026-12-18T20:45:00+00:00",
         "price_usd": 727.3099975585938,
-        "age_minutes": 3374.102452933333,
+        "age_minutes": 3435.0893523333334,
         "signals": [],
         "status": "stale_or_closed"
       },
@@ -695,7 +695,7 @@
         "asset": "QQQ",
         "as_of": "2026-12-18T20:45:00+00:00",
         "price_usd": 677.7999877929688,
-        "age_minutes": 3374.1030149666667,
+        "age_minutes": 3435.090246083333,
         "signals": [],
         "status": "stale_or_closed"
       },
@@ -703,15 +703,15 @@
         "asset": "NVDA",
         "as_of": "2026-12-18T20:45:00+00:00",
         "price_usd": 141.22999572753906,
-        "age_minutes": 3374.103627583333,
+        "age_minutes": 3435.0911974333335,
         "signals": [],
         "status": "stale_or_closed"
       },
       {
         "asset": "TSLA",
         "as_of": "2026-12-18T20:45:00+00:00",
-        "price_usd": 393.42498779296875,
-        "age_minutes": 3374.1041882833333,
+        "price_usd": 393.3299865722656,
+        "age_minutes": 3435.0921000666667,
         "signals": [],
         "status": "stale_or_closed"
       },
@@ -719,7 +719,7 @@
         "asset": "MSFT",
         "as_of": "2026-12-18T20:45:00+00:00",
         "price_usd": 452.739990234375,
-        "age_minutes": 3374.1048112666667,
+        "age_minutes": 3435.09304365,
         "signals": [],
         "status": "stale_or_closed"
       },
@@ -727,7 +727,7 @@
         "asset": "AAPL",
         "as_of": "2026-12-18T20:45:00+00:00",
         "price_usd": 338.0299987792969,
-        "age_minutes": 3374.1054132833333,
+        "age_minutes": 3435.0939934,
         "signals": [],
         "status": "stale_or_closed"
       },
@@ -735,15 +735,15 @@
         "asset": "USO",
         "as_of": "2026-12-18T20:45:00+00:00",
         "price_usd": 136.61000061035156,
-        "age_minutes": 3374.1059776499997,
+        "age_minutes": 3435.094907283333,
         "signals": [],
         "status": "stale_or_closed"
       },
       {
         "asset": "BTC-USD",
-        "as_of": "2026-12-21T04:30:00+00:00",
-        "price_usd": 45614.71875,
-        "age_minutes": 29.107032783333334,
+        "as_of": "2026-12-21T05:45:00+00:00",
+        "price_usd": 45729.75,
+        "age_minutes": 15.09639265,
         "signals": [],
         "status": "recent"
       }
@@ -807,14 +807,14 @@
         "rules": {
           "momentum": {
             "closed_trades": 43,
-            "return_pct": -11.732942238010569,
-            "drawdown_pct": -11.839475296229907,
+            "return_pct": -11.734099005630238,
+            "drawdown_pct": -11.839837762509585,
             "halted": true
           },
           "breakout": {
             "closed_trades": 30,
-            "return_pct": -9.00741137913289,
-            "drawdown_pct": -9.03967218944819,
+            "return_pct": -9.004942949111982,
+            "drawdown_pct": -9.03672429257777,
             "halted": false
           },
           "reversion": {
@@ -836,19 +836,19 @@
         "rules": {
           "momentum": {
             "closed_trades": 43,
-            "return_pct": -11.732942238010569,
-            "drawdown_pct": -11.839475296229907,
+            "return_pct": -11.734099005630238,
+            "drawdown_pct": -11.839837762509585,
             "halted": true
           },
           "breakout": {
             "closed_trades": 32,
-            "return_pct": -8.187183182076907,
-            "drawdown_pct": -9.087524361662902,
+            "return_pct": -8.184692501058011,
+            "drawdown_pct": -9.084578015614376,
             "halted": false
           },
           "reversion": {
             "closed_trades": 8,
-            "return_pct": -0.02064829695754833,
+            "return_pct": -0.02064014121558877,
             "drawdown_pct": -1.0117093449605097,
             "halted": false
           },
@@ -861,24 +861,24 @@
         }
       },
       {
-        "selected": "reversion",
+        "selected": "NO TRADE",
         "rules": {
           "momentum": {
             "closed_trades": 43,
-            "return_pct": -11.732942238010569,
-            "drawdown_pct": -11.839475296229907,
+            "return_pct": -11.734099005630238,
+            "drawdown_pct": -11.839837762509585,
             "halted": true
           },
           "breakout": {
             "closed_trades": 37,
-            "return_pct": -10.008138179667736,
-            "drawdown_pct": -10.040044189026387,
+            "return_pct": -9.99950997366038,
+            "drawdown_pct": -10.03094395016767,
             "halted": true
           },
           "reversion": {
             "closed_trades": 12,
-            "return_pct": 1.2469662445573348,
-            "drawdown_pct": -1.0117093449605097,
+            "return_pct": 0.9122272329882497,
+            "drawdown_pct": -1.3218549595645057,
             "halted": false
           },
           "NO TRADE": {
@@ -894,20 +894,20 @@
         "rules": {
           "momentum": {
             "closed_trades": 43,
-            "return_pct": -11.732942238010569,
-            "drawdown_pct": -11.839475296229907,
+            "return_pct": -11.734099005630238,
+            "drawdown_pct": -11.839837762509585,
             "halted": true
           },
           "breakout": {
             "closed_trades": 37,
-            "return_pct": -10.008138179667736,
-            "drawdown_pct": -10.040044189026387,
+            "return_pct": -9.99950997366038,
+            "drawdown_pct": -10.03094395016767,
             "halted": true
           },
           "reversion": {
             "closed_trades": 13,
-            "return_pct": 1.7624688108230924,
-            "drawdown_pct": -1.0117093449605097,
+            "return_pct": 1.4262650844538038,
+            "drawdown_pct": -1.3218549595645057,
             "halted": false
           },
           "NO TRADE": {
