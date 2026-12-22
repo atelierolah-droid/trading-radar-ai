@@ -1,0 +1,41 @@
+name: Random Trader browser check
+on:
+  push:
+    branches: [shadow-v091]
+    paths: ['random.html', 'random.js', '.github/workflows/random-ui.yml']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          pip install playwright
+          python -m playwright install chromium
+          python -m http.server 8765 --bind 127.0.0.1 &
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          import json
+          with sync_playwright() as p:
+              browser=p.chromium.launch()
+              page=browser.new_page(viewport={"width":390,"height":844})
+              errors=[]
+              page.on("pageerror",lambda e: errors.append(str(e)))
+              report=json.load(open("prospective_report.json"))
+              assert not report.get("random_error")
+              if "random_control" in report:
+                  assert report["random_control"]["authorized"] is False
+                  assert sum(b["initial"] for b in report["random_control"]["books"].values())==10000
+              page.goto("http://127.0.0.1:8765/random.html")
+              page.wait_for_function("document.querySelector('#status').textContent.includes('intrări') || document.querySelector('#status').textContent.includes('prima rulare')")
+              assert "10.000,00 €" in page.locator("main").inner_text()
+              fixture={"random_control":{"orders":[],"global_mark":{"equity_eur":10000,"time":"2026-01-02T15:00:00Z"},"journal":[{"event":"comparison","time":d,"random":10000,"ai":10000} for d in ["2026-01-01","2026-01-02"]]}}
+              page.route("**/prospective_report.json",lambda route: route.fulfill(json=fixture))
+              page.reload()
+              page.wait_for_function("window.Chart && Chart.getChart('chart')?.data.datasets.length===2")
+              assert "10" in page.locator("#total").inner_text()
+              assert not errors, errors
+              browser.close()
+          PY
