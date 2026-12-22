@@ -1,0 +1,23 @@
+name: Kraken Geometry paper lab
+on:
+  push:
+    branches: [shadow-v091]
+    paths: ['geometry*', 'test_geometry.py', '.github/workflows/geometry.yml', 'prospective*.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lab:
+    if: github.ref == 'refs/heads/shadow-v091'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl -fsS --retry 2 'https://api.kraken.com/0/public/OHLC?pair=XBTEUR&interval=15' -o /tmp/bars.json
+          python - <<'PY'
+          import json,time
+          d=json.load(open('/tmp/bars.json'))
+          print(d['error'],list(d.get('result',{})),int(time.time()))
+          print(d['result']['XXBTZEUR'][-2:])
+          PY
