@@ -304,3 +304,39 @@ class ReleaseSafetyTests(unittest.TestCase):
         self.r["live_validation"]["quality"]["GLD"].update(invalid_fx=1,invalid=1)
         self.r["reference"]["time"]="2026-12-21T20:30:00+00:00"
         self.assertEqual(readiness(self.r)["blockers"],["market_health","benchmark"])
+
+
+class SessionCloseTests(unittest.TestCase):
+    def test_exact_close_reconciliation_once(self):
+        from prospective_run import reconcile_close, ASSETS
+        from prospective_cycle import net_reference
+        from prospective import record
+        from copy import deepcopy
+        s=initial()
+        close=pd.Timestamp("2026-12-21T21:00Z")
+        issued="2026-12-22T10:00:00+00:00"
+        record(s,dict(event="start",time="2026-12-21T15:00:00+00:00"))
+        net_reference(s,"2026-12-21T20:30:00+00:00",{a:100 for a in ASSETS})
+        mark(s,"Core",close.isoformat(),{}, {})
+        before=deepcopy(s)
+        frames={a:pd.DataFrame({"Close":[50.,202.],"fx":[1.,2.]},
+                 index=pd.date_range("2026-12-21T20:30Z",periods=2,freq="15min")) for a in ASSETS}
+        asset=ASSETS[-1]
+        exact=frames[asset]
+        frames[asset]=exact.iloc[:1]
+        self.assertFalse(reconcile_close(s,frames,close,issued))
+        frames[asset]=exact
+        self.assertFalse(reconcile_close(s,frames,close,"2026-12-21T21:14:59Z"))
+        exact.iloc[-1,1]=float("nan")
+        self.assertFalse(reconcile_close(s,frames,close,issued))
+        self.assertEqual(s,before)
+        exact.iloc[-1,1]=2.
+        self.assertTrue(reconcile_close(s,frames,close,issued))
+        self.assertEqual(s["reference"]["time"],close.isoformat())
+        self.assertAlmostEqual(s["reference"]["equity"]-6000,(before["reference"]["equity"]-6000)*1.01)
+        self.assertEqual(s["books"],before["books"])
+        self.assertEqual(s["orders"],before["orders"])
+        n=len(s["journal"])
+        self.assertFalse(reconcile_close(s,frames,close,issued))
+        self.assertEqual(len(s["journal"]),n)
+        verify(s)

@@ -1,4 +1,5 @@
 import json
+import math
 from pathlib import Path
 from datetime import datetime, timezone
 import pandas as pd
@@ -26,6 +27,29 @@ def completed_session(now):
     last=completed.index[-1]
     last_close=completed.iloc[-1]
     return last,last_close
+
+def reconcile_close(s, frames, last_close, issued):
+    """Catch up an existing benchmark at the exact completed Core session close."""
+    ref=s.get("reference") or {}
+    core=s["books"]["Core"]
+    if not ref.get("time") or not core.get("last_mark"):
+        return False
+    if (pd.Timestamp(core["last_mark"])!=last_close or pd.Timestamp(ref["time"])>=last_close
+            or last_close+pd.Timedelta(minutes=15)>pd.Timestamp(issued)):
+        return False
+    opening=last_close-pd.Timedelta(minutes=15)
+    prices={}
+    for asset in ASSETS:
+        # Only exact rows from validate_frames. No forward fill or substitute bar.
+        if asset not in frames or opening not in frames[asset].index:
+            return False
+        row=frames[asset].loc[opening]
+        if not all(math.isfinite(x) and x>0 for x in (row.Close,row.fx)):
+            return False
+        prices[asset]=float(row.Close/row.fx)
+    net_reference(s,last_close.isoformat(),prices)
+    record(s,dict(event="reference_reconciliation",time=issued,session_close=last_close.isoformat()))
+    return True
 
 def main():
     s=load_state()
@@ -60,6 +84,7 @@ def main():
     execute(s,frames,issued,quality)
     if not s["global_block"]:
         cycle(s,issued,daily,last_close.isoformat(),tr,frames)
+    reconcile_close(s,frames,last_close,issued)
     if set(ASSETS).issubset(frames) and all(quality.get(a,{}).get('status')=='fresh' for a in ASSETS):
         common=frames[ASSETS[0]].index
         for a in ASSETS: common=common.intersection(frames[a].index)
