@@ -98,6 +98,7 @@ def main():
     synced=synchronized_risk(s,frames,issued)
     reconciliation=audit(s)
     output=report(s)
+    output["observation_time"]=issued
     output['accounting_audit']=reconciliation
     output['global_risk_audit']=global_risk(s)
     output['synchronized_risk']=synced

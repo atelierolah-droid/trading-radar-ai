@@ -2,7 +2,7 @@ name: Prospective V0.9.9 release validation
 on:
   push:
     branches: [shadow-v091]
-    paths: ['prospective*.py','test_prospective*.py','.github/workflows/prospective.yml','prospective_heartbeat.txt','prospective.html']
+    paths: ['prospective*.py','test_prospective*.py','.github/workflows/prospective.yml','prospective_heartbeat.txt','prospective.html','index.html','random.html','random.js','geometry.html']
   workflow_dispatch:
 permissions:
   contents: write
@@ -47,6 +47,24 @@ jobs:
               page.wait_for_selector('#books tr')
               assert page.locator('#books tr').count()==2
               assert 'Release:' in page.locator('#release').inner_text()
+              import json
+              report=json.load(open('prospective_report.json'))
+              checks=report['release_readiness']['checks']
+              assert len(checks)==7 and page.locator('#gates li').count()==7
+              assert page.locator('#gates .pass').count()==sum(checks.values())
+              assert '€' in page.locator('#capital').inner_text()
+              page.wait_for_function("document.querySelector('#trade-status').textContent.includes('filled orders')")
+              assert page.locator('#trades tr').count()==report['orders']['filled']
+              for file in ('prospective','random','geometry'):
+                  if file!='prospective':
+                      page.goto('http://127.0.0.1:8765/'+file+'.html',wait_until='domcontentloaded')
+                      page.wait_for_function("document.querySelector('#total').textContent.includes('€')")
+                  for width in (360,390,1280):
+                      page.set_viewport_size(dict(width=width,height=844))
+                      assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),(file,width)
+                  for other in {'index','prospective','random','geometry'}-{file}:
+                      assert page.locator('nav a[href="'+other+'.html"]').count()==1
+              assert 'href="prospective.html"' in open('index.html').read()
               assert not errors,errors
               browser.close()
           PY
