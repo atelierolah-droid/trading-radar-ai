@@ -70,3 +70,27 @@ class ProspectiveTests(unittest.TestCase):
         self.assertLessEqual(v["cost"]-v["qty"]*v["stop"]*.999*.999,10)
         self.assertEqual(s["books"]["Core"]["cash"],8000)
         verify(s)
+
+    def test_close_rejects_retroactive_exit(self):
+        from prospective import close
+        from copy import deepcopy
+        self.assertTrue(fill(self.s,self.id,"2026-12-14T14:30:00+00:00",100,{}))
+        self.assertTrue(mark(self.s,"Core","2026-12-14T15:00:00+00:00",{"GLD":101},{}))
+        before=deepcopy(self.s)
+        self.assertFalse(close(self.s,"Core","GLD","2026-12-14T14:45:00+00:00",100,"test"))
+        self.assertEqual(self.s,before)
+        self.assertTrue(close(self.s,"Core","GLD","2026-12-14T15:15:00+00:00",101,"test"))
+        verify(self.s)
+
+    def test_trailing_stop_never_decreases_and_exits(self):
+        from prospective_audit import audit
+        self.assertTrue(fill(self.s,self.id,"2026-12-14T14:30:00+00:00",100,{}))
+        mark(self.s,"Core","2026-12-14T15:00:00+00:00",{"GLD":110},{"GLD":5})
+        self.assertEqual(self.s["books"]["Core"]["positions"]["GLD"]["stop"],105)
+        mark(self.s,"Core","2026-12-14T15:15:00+00:00",{"GLD":108},{"GLD":10})
+        self.assertEqual(self.s["books"]["Core"]["positions"]["GLD"]["stop"],105)
+        mark(self.s,"Core","2026-12-14T15:30:00+00:00",{"GLD":104},{})
+        self.assertEqual(self.s["journal"][-1]["exits"][0]["reason"],"stop")
+        self.assertFalse(self.s["books"]["Core"]["positions"])
+        self.assertAlmostEqual(audit(self.s)["Core"]["difference"],0)
+        verify(self.s)
