@@ -127,6 +127,7 @@ def close(s, book, asset, bar_time, price, reason):
     if not v: return False
     entry=next(o for o in reversed(s["orders"]) if o["book"]==book and o["asset"]==asset and o["status"]=="filled")
     if t<=timestamp(entry["bar_time"]): return False
+    if b.get("last_mark") and t<timestamp(b["last_mark"]): return False
     if not math.isfinite(price) or price<=0: raise ValueError("invalid exit")
     proceeds=v["qty"]*price*(1-COST)*(1-FEE)
     b["cash"]+=proceeds
