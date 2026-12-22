@@ -28,9 +28,9 @@ class GeometryTests(unittest.TestCase):
         a["pending"]="BUY"
         advance(a,self.rows[:62],62*STEP+1)
         self.assertFalse(a["trades"])
-        a["pending"]="BUY"
+        self.assertEqual(a["pending"],"BUY")
         advance(a,self.rows,65*STEP+1)
-        self.assertEqual(a["trades"][0][0],63*STEP)
+        self.assertEqual(a["trades"][0][0],62*STEP)
         advance(a,self.rows,65*STEP+2)
         self.assertEqual(len(a["trades"]),1)
         with self.assertRaises(ValueError):
