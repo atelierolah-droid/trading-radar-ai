@@ -58,7 +58,10 @@ jobs:
               for file in ('prospective','random','geometry'):
                   if file!='prospective':
                       page.goto('http://127.0.0.1:8765/'+file+'.html',wait_until='domcontentloaded')
-                      page.wait_for_function("document.querySelector('#total').textContent.includes('€')")
+                      amount=(report['random_control']['global_mark']['equity_eur'] if file=='random'
+                              else json.load(open('geometry.json'))['paper']['equity'])
+                      page.wait_for_function("""amount => document.querySelector('#total').textContent ===
+                          amount.toLocaleString('ro-RO',{style:'currency',currency:'EUR'})""",arg=amount,timeout=10000)
                   for width in (360,390,1280):
                       page.set_viewport_size(dict(width=width,height=844))
                       assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),(file,width)
