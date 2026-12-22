@@ -2,7 +2,7 @@ name: Audit September EURUSD minute closes
 on:
   push:
     branches: [shadow-v091]
-    paths: ['.github/workflows/september-fx.yml']
+    paths: ['.github/workflows/september-fx.yml', 'eurusd_september_2026.json']
   workflow_dispatch:
 permissions:
   contents: read
@@ -11,54 +11,40 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Extract exact completed EURUSD minute bid closes
         run: |
           python - <<'PY'
-          import hashlib, json, lzma, struct, urllib.request, time
+          import hashlib, json, urllib.request
           import datetime as dt, re, urllib.parse, http.cookiejar, zipfile, io
-          def stamp(day):
-              return int(dt.datetime(2026,9,day,13,30,tzinfo=dt.timezone.utc).timestamp())
-          def show(day, prices,source):
-              times=range(stamp(day),stamp(day)+26*900,900)
-              print('FXDATA',json.dumps(dict(day=day,source=source,points=[[t,prices.get(t)] for t in times])))
-          try:
-              url='https://www.histdata.com/download-free-forex-historical-data/?/ascii/1-minute-bar-quotes/eurusd/2026/9'
-              opener=urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
-              html=opener.open(url,timeout=20).read().decode()
-              token=re.search(r'id="tk".*?value="([^"]+)"',html).group(1)
-              form=dict(tk=token,date='2026',datemonth='202609',platform='ASCII',timeframe='M1',fxpair='EURUSD')
-              req=urllib.request.Request('https://www.histdata.com/get.php',urllib.parse.urlencode(form).encode(),headers={'Referer':url})
-              raw=opener.open(req,timeout=30).read()
-              z=zipfile.ZipFile(io.BytesIO(raw))
-              name=next(n for n in z.namelist() if n.lower().endswith('.csv'))
-              print('HIST',name,hashlib.sha256(raw).hexdigest())
-              prices={}
-              for line in z.read(name).decode().splitlines():
-                  if not line.startswith(('20260909','20260910')):continue
-                  date,o,h,l,c,v=line.split(';')
-                  t=int(dt.datetime.strptime(date,'%Y%m%d %H%M%S').replace(tzinfo=dt.timezone(dt.timedelta(hours=-5))).timestamp())+60
-                  assert t not in prices and 0<float(l)<=float(c)<=float(h)
-                  prices[t]=c
-              for d in (9,10):show(d,prices,'HistData')
-              if all(stamp(d)+i*900 in prices for d in (9,10) for i in range(26)):quit()
-          except Exception as exc:print('HIST',repr(exc))
-          for d in (9,10):
-              start=stamp(d)-900
-              since=str(start*10**9)
-              prices={}
-              for i in range(15):
-                  url='https://api.kraken.com/0/public/Trades?pair=EURUSD&since='+since
-                  obj=json.load(urllib.request.urlopen(url,timeout=20))
-                  assert not obj['error'],obj['error']
-                  result=obj['result']
-                  rows=result['ZEURZUSD']
-                  print('RANGE',rows[0][2],rows[-1][2],len(rows))
-                  if i==0:assert start<=rows[0][2]<start+900
-                  for p,q,t,*_ in rows:
-                      assert 0.5<float(p)<2
-                      prices[(int(t)//900+1)*900]=[p,t]
-                  if rows[-1][2]>=stamp(d)+25*900:break
-                  since=result['last']
-                  time.sleep(2)
-              show(d,prices,'Kraken EURUSD')
-              assert rows[-1][2]>=stamp(d)+25*900 and len(prices)>=26
+          with open('eurusd_september_2026.json') as f:
+              snapshot=json.load(f)
+          url='https://www.histdata.com/download-free-forex-historical-data/?/ascii/1-minute-bar-quotes/eurusd/2026/9'
+          opener=urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+          html=opener.open(url,timeout=20).read().decode()
+          token=re.search(r'id="tk".*?value="([^"]+)"',html).group(1)
+          form=dict(tk=token,date='2026',datemonth='202609',platform='ASCII',timeframe='M1',fxpair='EURUSD')
+          req=urllib.request.Request('https://www.histdata.com/get.php',urllib.parse.urlencode(form).encode(),headers={'Referer':url})
+          raw=opener.open(req,timeout=30).read()
+          z=zipfile.ZipFile(io.BytesIO(raw))
+          name=next(n for n in z.namelist() if n.lower().endswith('.csv'))
+          print('HIST',name,hashlib.sha256(raw).hexdigest())
+          prices={}
+          for line in z.read(name).decode().splitlines():
+              if not line.startswith(('20260909','20260910')):continue
+              date,o,h,l,c,v=line.split(';')
+              t=int(dt.datetime.strptime(date,'%Y%m%d %H%M%S').replace(tzinfo=dt.timezone(dt.timedelta(hours=-5))).timestamp())+60
+              assert t not in prices and 0<float(l)<=float(c)<=float(h)
+              prices[t]=c
+          expected={}
+          for day in (9,10):
+              start=dt.datetime(2026,9,day,13,30,tzinfo=dt.timezone.utc)
+              for i in range(26):
+                  t=start+dt.timedelta(minutes=i*15)
+                  expected[t.isoformat()]=float(prices[int(t.timestamp())])
+          assert name==snapshot['file'] and url==snapshot['source']
+          assert expected==snapshot['rates'], 'September EURUSD snapshot mismatch'
+          print("52/52 EURUSD completed minute closes verified")
+          PY
