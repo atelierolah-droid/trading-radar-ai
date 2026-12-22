@@ -21,7 +21,7 @@ def validate_frames(frames, now):
             clean[asset]=completed.loc[valid]
             latest=completed.index[-1] if len(completed) else None
             fresh=latest is not None and end-latest<=pd.Timedelta(minutes=60) and bool(valid.iloc[-1])
-            diagnostics[asset]={"status":"fresh" if fresh else "stale_or_invalid","latest_valid":bool(valid.iloc[-1]) if len(valid) else None,"completed":len(completed),"invalid":int((~valid).sum()),"invalid_fx":int((~finite["fx"]).sum()),"fx_missing_first":bad_fx[0].isoformat() if len(bad_fx) else None,"fx_missing_last":bad_fx[-1].isoformat() if len(bad_fx) else None,"invalid_ohlc":int((~ohlc | ~geometry).sum()),"latest":latest.isoformat() if latest is not None else None}
+            diagnostics[asset]={"status":"fresh" if fresh else "stale_or_invalid","latest_valid":bool(valid.iloc[-1]) if len(valid) else None,"completed":len(completed),"invalid":int((~valid).sum()),"recovered_fx":int(completed["fx_recovered"].sum()) if "fx_recovered" in completed else 0,"invalid_fx":int((~finite["fx"]).sum()),"fx_missing_first":bad_fx[0].isoformat() if len(bad_fx) else None,"fx_missing_last":bad_fx[-1].isoformat() if len(bad_fx) else None,"invalid_ohlc":int((~ohlc | ~geometry).sum()),"latest":latest.isoformat() if latest is not None else None}
         except (ValueError,TypeError,KeyError,AttributeError) as e:
             diagnostics[asset]={"status":"invalid","reason":str(e)}
     return clean,diagnostics

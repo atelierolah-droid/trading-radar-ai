@@ -244,3 +244,31 @@ class RandomControlTests(unittest.TestCase):
         self.assertEqual(sum(e["event"]=="comparison" for e in b["journal"]),3)
         blocked=step(s,"15:15","15:45","BUY",float("nan"))
         self.assertFalse(any(o["status"]=="filled" for o in blocked["orders"]))
+
+
+class RecoveryTests(unittest.TestCase):
+    def test_exact_fx_and_boundaries(self):
+        from tactical import recover_september_fx
+        idx=pd.date_range("2026-09-09T13:15Z","2026-09-10T20:00Z",freq="15min")
+        f=pd.DataFrame({"fx":float("nan")},index=idx)
+        recover_september_fx(f)
+        self.assertEqual(f.fx_recovered.sum(),52)
+        self.assertEqual(f.fx.count(),52)
+        self.assertEqual(f.fx.iloc[1],1.16465)
+        self.assertEqual(f.fx.iloc[-2],1.16157)
+        self.assertTrue(pd.isna(f.fx.iloc[0]) and pd.isna(f.fx.iloc[-1]))
+        f.iloc[1,0]=1.20
+        recover_september_fx(f)
+        self.assertFalse(f.fx_recovered.any())
+        self.assertEqual(f.fx.iloc[1],1.20)
+
+    def test_invalid_mark_preserves_risk_state(self):
+        from copy import deepcopy
+        s=initial()
+        queue(s,"Core","GLD","2026-12-14T12:00:00+00:00",5,"BUY")
+        t="2026-12-14T14:30:00+00:00"
+        self.assertTrue(fill(s,s["orders"][0]["id"],t,100,{}))
+        before=deepcopy(s)
+        with self.assertRaisesRegex(ValueError,"mark precedes entry"):
+            mark(s,"Core",t,{"GLD":1},{})
+        self.assertEqual(s,before)

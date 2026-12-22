@@ -30,6 +30,19 @@ def bars(symbol):
     if len(f)<200: raise ValueError("insufficient bars")
     return f
 
+def recover_september_fx(f):
+    """Fill only absent conversions at the exact close of a completed minute."""
+    path=Path(__file__).with_name("eurusd_september_2026.json")
+    rates=pd.Series(json.loads(path.read_text())["rates"],dtype=float)
+    rates.index=pd.to_datetime(rates.index,utc=True)
+    expected=pd.DatetimeIndex([t for day in (9,10) for t in
+        pd.date_range(f"2026-09-{day:02d} 13:30",periods=26,freq="15min",tz="UTC")])
+    if not rates.index.sort_values().equals(expected) or not (np.isfinite(rates)&(rates>0)).all():
+        raise ValueError("invalid September EURUSD recovery data")
+    mask=f.fx.isna() & f.index.isin(rates.index)
+    f.loc[mask,"fx"]=rates.reindex(f.index[mask]).to_numpy()
+    f["fx_recovered"]=mask
+
 def prepare(f,fx):
     c=f.Close
     tr=pd.concat([f.High-f.Low,(f.High-c.shift()).abs(),(f.Low-c.shift()).abs()],axis=1).max(axis=1)
@@ -40,6 +53,7 @@ def prepare(f,fx):
     f["reversion"]=((c<mean-2*sd)&(c>c.shift())).astype(int)
     # Only use FX bars completed strictly before asset bar opens.
     f["fx"]=fx.Close.reindex(f.index-pd.Timedelta(minutes=15),method="ffill",tolerance=pd.Timedelta(days=4)).to_numpy()
+    recover_september_fx(f)
     f["strength"]=c.pct_change(8).abs()/ (f.atr/c)
     # Completed UTC buckets only; no partial bucket or future close.
     for hours in (1,4):

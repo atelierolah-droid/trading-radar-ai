@@ -78,9 +78,13 @@ def mark(s, book, bar_time, marks, distances):
     t=timestamp(bar_time)
     b=s["books"][book]
     if b.get("last_mark") and t<=timestamp(b["last_mark"]): return False
+    entries={}
     for a,v in b["positions"].items():
         if a not in marks or not math.isfinite(marks[a]) or marks[a]<=0:
             raise ValueError("missing or invalid mark")
+        entry=next(o for o in reversed(s["orders"]) if o["book"]==book and o["asset"]==a and o["status"]=="filled")
+        if t<=timestamp(entry["bar_time"]): raise ValueError("mark precedes entry")
+        entries[a]=entry
     def net():
         return b["cash"]+sum(v["qty"]*marks[a]*(1-COST)*(1-FEE) for a,v in b["positions"].items())
     eq=net()
@@ -98,8 +102,7 @@ def mark(s, book, bar_time, marks, distances):
     g=s.get("global_mark",{})
     global_exit=g.get("halted",False) and (not g.get("halt_time") or t>timestamp(g["halt_time"]))
     for a,v in list(b["positions"].items()):
-        entry=next(o for o in reversed(s["orders"]) if o["book"]==book and o["asset"]==a and o["status"]=="filled")
-        if t<=timestamp(entry["bar_time"]): raise ValueError("mark precedes entry")
+        entry=entries[a]
         p=marks[a]
         timeout=book=="Tactical" and (t-timestamp(entry["bar_time"])).total_seconds()>=72*3600
         target=book=="Tactical" and p>=v["entry"]+2*entry["distance"]
