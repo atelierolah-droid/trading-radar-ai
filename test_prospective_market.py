@@ -340,3 +340,37 @@ class SessionCloseTests(unittest.TestCase):
         self.assertFalse(reconcile_close(s,frames,close,issued))
         self.assertEqual(len(s["journal"]),n)
         verify(s)
+
+
+class ConversionAgeTests(unittest.TestCase):
+    def frame(self):
+        from tactical import prepare
+        idx=pd.date_range("2026-12-14T14:30Z",periods=3,freq="15min")
+        bars=pd.DataFrame(dict(Open=110.,High=111.,Low=109.,Close=110.),index=idx)
+        fx=pd.DataFrame(dict(Close=[1.1,1.3]),index=idx[[0,2]])
+        return prepare(bars,fx)
+
+    def test_completed_fx_close_and_expiration(self):
+        from prospective_live import validate_frames
+        f=self.frame()
+        self.assertEqual(f.fx.iloc[-1],1.1)
+        self.assertEqual(f.fx_lag_seconds.iloc[-1],900)
+        for now,status in (("15:45:00","fresh"),("15:45:01","stale_or_invalid")):
+            frames,q=validate_frames({"GLD":f},"2026-12-14T"+now+"+00:00")
+            self.assertEqual(q["GLD"]["status"],status)
+            self.assertEqual(len(frames["GLD"]),2)
+            s=initial()
+            queue(s,"Core","GLD","2026-12-14T14:00:00+00:00",5,"BUY")
+            execute(s,frames,"2026-12-14T"+now+"+00:00",q)
+            self.assertEqual(s["orders"][0]["status"],"filled" if status=="fresh" else "pending")
+
+    def test_stale_fx_cannot_update_global_risk(self):
+        from prospective_audit import synchronized_risk
+        from copy import deepcopy
+        s=initial()
+        queue(s,"Core","GLD","2026-12-14T14:00:00+00:00",5,"BUY")
+        self.assertTrue(fill(s,s["orders"][0]["id"],"2026-12-14T14:45:00+00:00",100,{}))
+        before=deepcopy(s)
+        result=synchronized_risk(s,{"GLD":self.frame()},"2026-12-14T15:45:01+00:00")
+        self.assertEqual(result["reason"],"stale FX")
+        self.assertEqual(s,before)

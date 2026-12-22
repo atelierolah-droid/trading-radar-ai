@@ -54,6 +54,11 @@ def prepare(f,fx):
     # Only use FX bars completed strictly before asset bar opens.
     f["fx"]=fx.Close.reindex(f.index-pd.Timedelta(minutes=15),method="ffill",tolerance=pd.Timedelta(days=4)).to_numpy()
     recover_september_fx(f)
+    # Match the exact source index used above, including the weekend carry.
+    source=fx.index.to_series().reindex(f.index-pd.Timedelta(minutes=15),
+        method="ffill",tolerance=pd.Timedelta(days=4))
+    f["fx_lag_seconds"]=(f.index-(pd.DatetimeIndex(source)+pd.Timedelta(minutes=15))).total_seconds()
+    f.loc[f.fx_recovered,"fx_lag_seconds"]=0.
     f["strength"]=c.pct_change(8).abs()/ (f.atr/c)
     # Completed UTC buckets only; no partial bucket or future close.
     for hours in (1,4):

@@ -43,6 +43,7 @@ def global_risk(s):
             "scope":"Structural audit; current exposure and synchronized global drawdown require fresh marks."}
 
 def synchronized_risk(s, frames, now):
+    from prospective_live import fresh_conversion
     import pandas as pd
     from prospective import record,timestamp
     verify(s)
@@ -63,6 +64,7 @@ def synchronized_risk(s, frames, now):
         for a,v in b["positions"].items():
             row=frames[a].loc[t]
             if not math.isfinite(float(row.fx)) or row.fx<=0: return {"status":"unavailable","reason":"invalid FX"}
+            if not fresh_conversion(row,t,end): return {"status":"unavailable","reason":"stale FX"}
             if pd.Timestamp(v.get("entry_time",t))>t: return {"status":"unavailable","reason":"mark precedes entry"}
             price=float(row.Close/row.fx)
             if not math.isfinite(price) or price<=0: return {"status":"unavailable","reason":"invalid mark"}
