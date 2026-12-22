@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="ro"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Random Trader · Trading Radar AI</title><link rel="stylesheet" href="style.css">
+<style>nav a{color:#e3ba65}td,th{padding:10px;text-align:left;white-space:nowrap}table{width:100%}strong{font-variant-numeric:tabular-nums}</style>
+<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+<script defer src="random.js"></script>
+<main><header><nav><a href="index.html">← Trading Radar AI</a> · <a href="prospective.html">Portofoliu AI</a></nav>
+<h1>RANDOM <span>TRADER</span></h1><p>Simulare autonomă · Portofoliu independent în euro</p></header>
+<section class="grid"><article>Capital inițial<strong>10.000,00 €</strong></article><article>Ultima evaluare<strong id="total">—</strong><small id="date"></small></article><article>Rezultat net<strong id="net">—</strong></article></section>
+<p id="status" role="status">Se încarcă jurnalul…</p>
+<article><h2>AI și Random · Evoluție de la prima evaluare comună</h2><p id="info"></p><div class="chart"><canvas id="chart"></canvas></div></article>
+<article><h2>Jurnal · UTC</h2><div style="overflow:auto"><table><thead><tr><th>Data</th><th>Cont</th><th>Activ</th><th>Eveniment</th><th>Preț EUR</th></tr></thead><tbody id="events"></tbody></table></div></article>
+<article>La fiecare nouă observație sincronizată a tuturor activelor, fiecare cont eligibil alege la întâmplare BUY, SELL sau HOLD, cu șanse egale. O decizie poate rămâne neexecutată. Cel mult o poziție pe cont. Costuri pe sens de 0,1% comision și 0,1% derapaj. Protecțiile de risc se aplică separat. Actualizările rulează prin GitHub Actions.</article></main></html>
