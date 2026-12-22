@@ -216,3 +216,31 @@ class TrailingExecutionTests(unittest.TestCase):
         execute(s,{"GLD":f},"2026-12-14T15:30:00+00:00")
         self.assertEqual(len(s["journal"]),n)
         verify(s)
+
+class RandomControlTests(unittest.TestCase):
+    def test_control_euro_fill_and_retry(self):
+        from prospective_random import advance
+        from prospective_audit import audit
+        from copy import deepcopy
+        def step(s, hour, now, side, fx=2.):
+            t=pd.Timestamp("2026-12-14T"+hour+":00Z")
+            frames={"GLD":pd.DataFrame([dict(Open=200.,Close=200.,High=201.,Low=199.,fx=fx,atr=4.)],index=[t])}
+            q={"GLD":dict(status="fresh",latest=t.isoformat())}
+            return advance(s,frames,q,"2026-12-14T"+now+":00+00:00",
+                           dict(status="ok",time=(t+pd.Timedelta(minutes=15)).isoformat(),equity_eur=10000.),
+                           ["GLD"],{},lambda seq: side if "BUY" in seq else seq[0])
+        s=step(None,"14:30","15:00","BUY")
+        self.assertEqual(sum(b["cash"] for b in s["books"].values()),10000)
+        before=deepcopy(s)
+        a=step(s,"15:15","15:45","SELL")
+        self.assertEqual(s,before)
+        self.assertEqual([o["price"] for o in a["orders"]],[100.,100.])
+        self.assertEqual(step(a,"15:15","15:45","BUY"),a)
+        b=step(a,"16:00","16:30","HOLD")
+        self.assertEqual(sum(e["event"]=="paper_exit" for e in b["journal"]),2)
+        self.assertFalse(b["authorized"])
+        self.assertLess(sum(x["cash"] for x in b["books"].values()),10000)
+        audit(b)
+        self.assertEqual(sum(e["event"]=="comparison" for e in b["journal"]),3)
+        blocked=step(s,"15:15","15:45","BUY",float("nan"))
+        self.assertFalse(any(o["status"]=="filled" for o in blocked["orders"]))

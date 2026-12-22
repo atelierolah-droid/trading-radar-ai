@@ -1,27 +1,44 @@
 "use strict";
-const el=id=>document.getElementById(id);
-const money=n=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(n);
-function replay(rows,seed){
- let state=seed>>>0,cash=10000,qty=0,peak=10000,dd=0,pending=2,halted=false;
- const trades=[],curve=[],dates=[],fee=.001,slippage=.001;
- function draw(){state=(Math.imul(state,1664525)+1013904223)>>>0;return Math.floor(state/4294967296*3);}
- for(const row of rows){
-  const p=row.close,t=row.time;
-  if(pending===0&&!qty&&!halted){const price=p*(1+slippage);qty=cash*.2/(price*(1+fee));cash-=qty*price*(1+fee);trades.push([t,"BUY",price,qty]);}
-  else if((pending===1||halted)&&qty){const price=p*(1-slippage);cash+=qty*price*(1-fee);trades.push([t,"SELL",price,qty]);qty=0;}
-  const equity=cash+qty*p*(1-slippage)*(1-fee);peak=Math.max(peak,equity);dd=Math.max(dd,1-equity/peak);if(dd>=.1)halted=true;
-  dates.push(t);curve.push(equity);pending=draw();
- }
- return {trades,curve,dates,dd,equity:curve.at(-1),halted};
+const byId=id=>document.getElementById(id);
+const money=n=>new Intl.NumberFormat("ro-RO",{style:"currency",currency:"EUR"}).format(n);
+let chart;
+async function refresh(){
+  try{
+    const response=await fetch("prospective_report.json",{cache:"no-store"});
+    if(!response.ok)throw Error();
+    const data=await response.json(), s=data.random_control;
+    if(data.random_error)throw Error();
+    if(!s){byId("status").textContent="Se așteaptă prima rulare automată.";return;}
+    const j=s.journal, fills=s.orders.filter(o=>o.status==="filled");
+    const m=s.global_mark;
+    byId("status").textContent=fills.length+" intrări executate · "+(m?.halted?"Oprit la limita de risc":s.global_block?"Intrări blocate":"Simulare virtuală");
+    if(m){
+      byId("total").textContent=money(m.equity_eur);
+      byId("net").textContent=money(m.equity_eur-10000);
+      byId("date").textContent=new Date(m.time).toLocaleString("ro-RO");
+    }
+    const pairs=j.filter(e=>e.event==="comparison");
+    byId("info").textContent=pairs.length<2?"Graficul apare după două evaluări comune.":pairs.length+" evaluări simultane · randament net în %";
+    if(chart)chart.destroy();
+    if(pairs.length>=2 && window.Chart)chart=new Chart(byId("chart"),{type:"line",data:{
+      labels:pairs.map(e=>new Date(e.time).toLocaleString("ro-RO")),datasets:["ai","random"].map((k,i)=>({
+        label:i?"Random %":"AI %",borderColor:i?"#e1ba67":"#6dafff",
+        data:pairs.map(e=>100*(e[k]/pairs[0][k]-1)),pointRadius:2
+      }))},options:{responsive:true,maintainAspectRatio:false,scales:{x:{ticks:{maxTicksLimit:5}}}}});
+    const body=byId("events");body.replaceChildren();
+    function row(t,b,a,label,p){
+      const tr=document.createElement("tr");
+      for(const value of [t.slice(0,16).replace("T"," "),b,a,label,p?money(p):"—"]){
+        const td=document.createElement("td");td.textContent=value;tr.append(td);
+      }
+      body.prepend(tr);
+    }
+    for(const e of j){
+      if(e.event==="draw")row(e.time,e.book,e.asset,"Decizie "+e.side);
+      if(e.event==="paper_fill"){const o=fills.find(x=>x.id===e.id);row(e.bar_time,o.book,o.asset,"Cumpărare",o.price);}
+      if(e.event==="paper_exit")row(e.bar_time,e.book,e.asset,"Vânzare",e.price);
+      for(const x of e.exits||[])row(e.time,e.book,x.asset,x.reason,x.price);
+    }
+  }catch{byId("status").textContent="Actualizare indisponibilă. Datele afișate pot fi vechi.";}
 }
-let chart,rows=[];
-function run(){
- const seed=Number(el("seed").value);
- if(!Number.isInteger(seed)||seed<0||seed>4294967295||rows.length<2){el("status").textContent="Valid seed and market observations required.";return;}
- const r=replay(rows,seed);el("equity").textContent=money(r.equity);el("ret").textContent=((r.equity/10000-1)*100).toFixed(2)+"%";el("dd").textContent=(r.dd*100).toFixed(2)+"%";el("orders").textContent=r.trades.length;
- el("status").textContent=rows.length+" historical observations · seed "+seed+(r.halted?" · 10% drawdown halt triggered":"");
- el("trades").replaceChildren();for(const [t,side,p,q] of r.trades){const tr=document.createElement("tr");for(const v of [t,side,money(p),q.toFixed(5)]){const td=document.createElement("td");td.textContent=v;tr.append(td);}el("trades").append(tr);}
- if(chart)chart.destroy();if(window.Chart)chart=new Chart(el("chart"),{type:"line",data:{labels:r.dates,datasets:[{label:"Random equity USD",data:r.curve,borderColor:"#d9b35d",pointRadius:0}]},options:{responsive:true,maintainAspectRatio:false}});
-}
-el("run").onclick=run;el("new").onclick=()=>{el("seed").value=crypto.getRandomValues(new Uint32Array(1))[0];run();};
-(async()=>{try{const res=await fetch("dashboard.json",{cache:"no-store"});if(!res.ok)throw Error();const data=await res.json();const unique=new Map();for(const r of data.year||[]){const t=Date.parse(r.time);if(Number.isFinite(t)&&typeof r.close==="number"&&Number.isFinite(r.close)&&r.close>0)unique.set(t,r);}rows=[...unique.entries()].sort((a,b)=>a[0]-b[0]).map(x=>x[1]);run();}catch(e){el("status").textContent="Historical data unavailable; no synthetic prices used.";}})();
+refresh();setInterval(refresh,60000);

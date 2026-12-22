@@ -92,6 +92,21 @@ def main():
                 net=p['qty']*price*(1-FEE)*(1-COST)
                 output['position_marks'].append(dict(book=book,asset=asset,price_eur=price,net_value_eur=net,pnl_eur=net-p['cost'],time=synced['time']))
     output['release_readiness']=readiness(output)
+    # Keep the control outside the AI state and its journal.
+    try:
+        from prospective_random import advance
+        old=json.loads(Path("prospective_report.json").read_text())
+        previous=old.get("random_control")
+        if "random_control" in old and not previous:
+            raise ValueError("missing random ledger")
+        output["random_control"]=advance(previous,frames,quality,issued,synced,tactical.ASSETS,errors)
+    except Exception as exc:
+        if "old" not in locals():
+            raise
+        if "random_control" in old:
+            output["random_control"]=old["random_control"]
+        output["random_error"]=type(exc).__name__
+        print("Random control failed:",repr(exc))
     save_state(s)
     Path("prospective_report.json").write_text(json.dumps(output,allow_nan=False,indent=2))
 if __name__=="__main__": main()
