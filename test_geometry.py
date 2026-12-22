@@ -51,3 +51,11 @@ class GeometryTests(unittest.TestCase):
         tick(a,(86400,100,100,100,100))
         self.assertTrue(a["halt"])
         self.assertFalse(a["trades"])
+
+    def test_frequent_runs_do_not_overwrite_pending(self):
+        a=advance(None,self.rows[:61],61*STEP+2)
+        a["pending"]="BUY"
+        advance(a,self.rows[:62],62*STEP+2)
+        self.assertEqual(a["issued"],61*STEP+2)
+        advance(a,self.rows[:63],63*STEP+2)
+        self.assertEqual(a["trades"][0][0],62*STEP)

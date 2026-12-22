@@ -119,6 +119,9 @@ def advance(a,rows,now):
                     a["pending"]="HOLD"
                 tick(a,r)
             a["last"]=r[0]
+        # A run every 15 minutes must not overwrite an unexecutable order.
+        if a["pending"]!="HOLD" and last<=a["issued"]:
+            return a
     a.update(issued=now,pending=signal("Geometry",rows[-21:]))
     return a
 
@@ -127,8 +130,8 @@ if __name__=="__main__":
     now=int(time.time())
     rows=candles(json.loads(Path("/tmp/bars.json").read_text()),now)
     path=Path("geometry.json")
-    old=json.loads(path.read_text())["paper"] if path.exists() else None
-    if path.exists() and not old:
+    old=json.loads(path.read_text())["paper"]
+    if not old:
         raise ValueError("missing ledger")
     paper=advance(old,rows,now)
     result=dict(authorized=False,pair="BTC/EUR",paper=paper,
