@@ -1,0 +1,38 @@
+name: Audit September EURUSD minute closes
+on:
+  push:
+    branches: [shadow-v091]
+    paths: ['.github/workflows/september-fx.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Extract exact completed EURUSD minute bid closes
+        run: |
+          python - <<'PY'
+          import hashlib, json, lzma, struct, urllib.request, time
+          for day in (9,10):
+              url=f'https://datafeed.dukascopy.com/datafeed/EURUSD/2026/08/{day:02}/BID_candles_min_1.bi5'
+              for attempt in range(3):
+                  try:
+                      with urllib.request.urlopen(url,timeout=20) as r:
+                          raw=r.read()
+                      data=lzma.decompress(raw)
+                      break
+                  except Exception as exc:
+                      print(day,repr(exc))
+                      if attempt==2: raise
+                      time.sleep(2)
+              rows={}
+              for sec,o,c,l,h,v in struct.iter_unpack('>5If',data):
+                  assert 0<=sec<86400 and sec%60==0 and sec not in rows
+                  assert 0<l<=min(o,c)<=max(o,c)<=h and .5<c/100000<2
+                  rows[sec]=c
+              closes=[rows[t-60] for t in range(48600,71101,900)]
+              assert len(closes)==26
+              print('FXDATA',json.dumps(dict(url=url,sha256=hashlib.sha256(raw).hexdigest(),day=day,minutes=len(rows),closes=closes)))
+          PY
