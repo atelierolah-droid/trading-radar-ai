@@ -15,35 +15,50 @@ jobs:
         run: |
           python - <<'PY'
           import hashlib, json, lzma, struct, urllib.request, time
-          import gzip, csv, io, datetime
-          url='https://candledata.fxcorporate.com/m1/EURUSD/2026/37.csv.gz'
+          import datetime as dt, re, urllib.parse, http.cookiejar, zipfile, io
+          def stamp(day):
+              return int(dt.datetime(2026,9,day,13,30,tzinfo=dt.timezone.utc).timestamp())
+          def show(day, prices,source):
+              times=range(stamp(day),stamp(day)+26*900,900)
+              print('FXDATA',json.dumps(dict(day=day,source=source,points=[[t,prices.get(t)] for t in times])))
           try:
-              raw=urllib.request.urlopen(url,timeout=20).read()
-              data=gzip.decompress(raw)
-              print('FXCM',len(data),data[:200])
-              rows=list(csv.reader(io.StringIO(data.decode('utf-16' if data.startswith(b'\\xff\\xfe') else 'utf-8-sig'))))
-              print(rows[:2],rows[-1])
-              for row in rows:
-                  if any(d in row[0] for d in ['09/09/2026','09/10/2026','09.09.2026','09.10.2026']) and row[0][11:16] in [f'{t//60:02}:{t%60:02}' for t in range(809,1185,15)]:print('PRICE',row)
-          except Exception as exc: print('FXCM',repr(exc))
-          for day in (9,10):
-              url=f'https://www.dukascopy.com/datafeed/EURUSD/2026/08/{day:02}/BID_candles_min_1.bi5'
-              for attempt in range(1):
-                  try:
-                      with urllib.request.urlopen(url,timeout=20) as r:
-                          raw=r.read()
-                      data=lzma.decompress(raw)
-                      break
-                  except Exception as exc:
-                      print(day,repr(exc))
-                      raise
-
-              rows={}
-              for sec,o,c,l,h,v in struct.iter_unpack('>5If',data):
-                  assert 0<=sec<86400 and sec%60==0 and sec not in rows
-                  assert 0<l<=min(o,c)<=max(o,c)<=h and .5<c/100000<2
-                  rows[sec]=c
-              closes=[rows[t-60] for t in range(48600,71101,900)]
-              assert len(closes)==26
-              print('FXDATA',json.dumps(dict(url=url,sha256=hashlib.sha256(raw).hexdigest(),day=day,minutes=len(rows),closes=closes)))
-          PY
+              url='https://www.histdata.com/download-free-forex-historical-data/?/ascii/1-minute-bar-quotes/eurusd/2026/9'
+              opener=urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+              html=opener.open(url,timeout=20).read().decode()
+              token=re.search(r'id="tk".*?value="([^"]+)"',html).group(1)
+              form=dict(tk=token,date='2026',datemonth='202609',platform='ASCII',timeframe='M1',fxpair='EURUSD')
+              req=urllib.request.Request('https://www.histdata.com/get.php',urllib.parse.urlencode(form).encode(),headers={'Referer':url})
+              raw=opener.open(req,timeout=30).read()
+              z=zipfile.ZipFile(io.BytesIO(raw))
+              name=next(n for n in z.namelist() if n.lower().endswith('.csv'))
+              print('HIST',name,hashlib.sha256(raw).hexdigest())
+              prices={}
+              for line in z.read(name).decode().splitlines():
+                  if not line.startswith(('20260909','20260910')):continue
+                  date,o,h,l,c,v=line.split(';')
+                  t=int(dt.datetime.strptime(date,'%Y%m%d %H%M%S').replace(tzinfo=dt.timezone(dt.timedelta(hours=-5))).timestamp())+60
+                  assert t not in prices and 0<float(l)<=float(c)<=float(h)
+                  prices[t]=c
+              for d in (9,10):show(d,prices,'HistData')
+              if all(stamp(d)+i*900 in prices for d in (9,10) for i in range(26)):quit()
+          except Exception as exc:print('HIST',repr(exc))
+          for d in (9,10):
+              start=stamp(d)-900
+              since=str(start*10**9)
+              prices={}
+              for i in range(15):
+                  url='https://api.kraken.com/0/public/Trades?pair=EURUSD&since='+since
+                  obj=json.load(urllib.request.urlopen(url,timeout=20))
+                  assert not obj['error'],obj['error']
+                  result=obj['result']
+                  rows=result['ZEURZUSD']
+                  print('RANGE',rows[0][2],rows[-1][2],len(rows))
+                  if i==0:assert start<=rows[0][2]<start+900
+                  for p,q,t,*_ in rows:
+                      assert 0.5<float(p)<2
+                      prices[(int(t)//900+1)*900]=[p,t]
+                  if rows[-1][2]>=stamp(d)+25*900:break
+                  since=result['last']
+                  time.sleep(2)
+              show(d,prices,'Kraken EURUSD')
+              assert rows[-1][2]>=stamp(d)+25*900 and len(prices)>=26
