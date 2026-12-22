@@ -5,7 +5,8 @@ on:
     paths: ['geometry*', 'test_geometry.py', '.github/workflows/geometry.yml', 'prospective*.py']
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
+concurrency: geometry-shadow
 jobs:
   lab:
     if: github.ref == 'refs/heads/shadow-v091'
@@ -13,11 +14,23 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+      - run: python -m unittest -v test_geometry
       - run: |
           curl -fsS --retry 2 'https://api.kraken.com/0/public/OHLC?pair=XBTEUR&interval=15' -o /tmp/bars.json
-          python - <<'PY'
-          import json,time
-          d=json.load(open('/tmp/bars.json'))
-          print(d['error'],list(d.get('result',{})),int(time.time()))
-          print(d['result']['XXBTZEUR'][-2:])
-          PY
+          python geometry.py
+      - name: Check dashboard rendering
+        run: |
+          python -m http.server 8765 &
+          sleep 1
+          google-chrome --headless --no-sandbox --disable-gpu --virtual-time-budget=3000 --dump-dom http://localhost:8765/geometry.html > /tmp/view.html
+          grep -q '<polyline' /tmp/view.html
+          grep -q 'Geometry ψ</td>' /tmp/view.html
+      - name: Persist isolated simulation only
+        run: |
+          git config user.name github-actions[bot]
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add geometry.json
+          git diff --cached --quiet && exit 0
+          git commit -m 'Record Kraken geometry paper observation'
+          git pull --rebase origin shadow-v091
+          git push origin HEAD:shadow-v091
