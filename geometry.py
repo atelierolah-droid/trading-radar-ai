@@ -127,6 +127,15 @@ def audit_paper(a,price):
         else:
             raise ValueError("unmatched paper execution")
         previous=t
+    if (not math.isfinite(a["peak"]) or a["peak"]<max(10000,a["equity"])
+            or not 0<=a["max_dd"]<=1 or a["max_dd"]+1e-10<1-a["equity"]/a["peak"]
+            or type(a["halt"]) is not bool or (a["max_dd"]>=.1 and not a["halt"])
+            or a["pending"] not in ("BUY","SELL","HOLD")):
+        raise ValueError("invalid paper risk state")
+    if qty:
+        entry=a["trades"][-1][2]
+        if not (.98*entry<=a["stop"]<price<a["target"] and a["target"]==1.04*entry):
+            raise ValueError("invalid paper protection")
     for value,expected in ((a["cash"],cash),(a["qty"],qty),(a["equity"],cash+qty*price*(1-COST))):
         if not math.isclose(value,expected,rel_tol=0,abs_tol=1e-8):
             raise ValueError("paper reconciliation mismatch")

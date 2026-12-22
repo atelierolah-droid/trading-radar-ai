@@ -116,7 +116,6 @@ def main():
                 price=float(row.Close/row.fx)
                 net=p['qty']*price*(1-FEE)*(1-COST)
                 output['position_marks'].append(dict(book=book,asset=asset,price_eur=price,net_value_eur=net,pnl_eur=net-p['cost'],time=synced['time']))
-    output['release_readiness']=readiness(output)
     # Keep the control outside the AI state and its journal.
     try:
         from prospective_random import advance
@@ -132,6 +131,7 @@ def main():
             output["random_control"]=old["random_control"]
         output["random_error"]=type(exc).__name__
         print("Random control failed:",repr(exc))
+    output['release_readiness']=readiness(output)
     save_state(s)
     Path("prospective_report.json").write_text(json.dumps(output,allow_nan=False,indent=2))
 if __name__=="__main__": main()

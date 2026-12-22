@@ -84,3 +84,14 @@ class GeometryTests(unittest.TestCase):
         a["trades"].pop(0)
         with self.assertRaises(ValueError):
             audit_paper(a,100)
+
+    def test_protection_tampering(self):
+        from geometry import audit_paper
+        a=account()
+        a.update(last=0,pending="BUY")
+        tick(a,self.rows[0])
+        audit_paper(a,100)
+        for override in (dict(peak=9999),dict(stop=97),dict(target=110),
+                         dict(max_dd=.11,halt=False),dict(pending="INVALID")):
+            with self.subTest(override=override), self.assertRaises(ValueError):
+                audit_paper(dict(a,**override),100)

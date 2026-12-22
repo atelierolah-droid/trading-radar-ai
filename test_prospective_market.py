@@ -277,15 +277,30 @@ class RecoveryTests(unittest.TestCase):
 class ReleaseSafetyTests(unittest.TestCase):
     def setUp(self):
         t="2026-12-21T21:00:00+00:00"
-        self.r=dict(authorized=False,decision="NO TRADE",
+        self.r=dict(authorized=False,decision="NO TRADE",global_block=False,
+            random_control=dict(authorized=False,decision="NO TRADE"),
             accounting_audit={b:dict(difference=0) for b in ("Core","Tactical")},
             strategy_audit=dict(chronology="pass",audited_fills=1),
-            books=dict(Core=dict(positions=1,last_mark=t,halted=False),Tactical=dict(halted=False)),
+            books=dict(Core=dict(positions=1,last_mark=t,halted=False,daily_block=False),Tactical=dict( halted=False,daily_block=False)),
             reliability=dict(status="healthy"),reference=dict(time=t),
             performance=dict(comparison_status="same_timestamp"),
-            live_validation=dict(quality=dict(GLD=dict(status="fresh",latest_valid=True,invalid=0,invalid_fx=0,invalid_ohlc=0))),
+            live_validation=dict(quality=dict(GLD=dict(status="fresh",latest_valid=True,latest_fx_fresh=True,invalid=0,invalid_fx=0,invalid_ohlc=0))),
             synchronized_risk=dict(status="ok",time=t,equity_eur=10000,peak=10000,
                                    exposure_eur=3000,drawdown_pct=0,halted=False))
+
+    def test_release_requires_both_paper_ledgers(self):
+        from prospective_release import readiness
+        self.assertIn("accounting",readiness(dict(self.r,random_error="ValueError"))["blockers"])
+        for control in (None,{},dict(authorized=True,decision="NO TRADE")):
+            self.assertIn("paper_only",readiness(dict(self.r,random_control=control))["blockers"])
+
+    def test_release_daily_global_and_fx_blocks(self):
+        from prospective_release import readiness
+        self.assertIn("risk_marks",readiness(dict(self.r,global_block=True))["blockers"])
+        self.r["books"]["Core"]["daily_block"]=True
+        self.assertEqual(readiness(self.r)["blockers"],["risk_marks"])
+        self.r["live_validation"]["quality"]["GLD"]["latest_fx_fresh"]=False
+        self.assertIn("market_health",readiness(self.r)["blockers"])
 
     def test_release_risk_boundaries(self):
         from prospective_release import readiness
