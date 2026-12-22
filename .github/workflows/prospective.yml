@@ -52,7 +52,10 @@ jobs:
               checks=report['release_readiness']['checks']
               assert len(checks)==7 and page.locator('#gates li').count()==7
               assert page.locator('#gates .pass').count()==sum(checks.values())
-              assert '€' in page.locator('#capital').inner_text()
+              risk=report['synchronized_risk']
+              total=(risk if risk['status']=='ok' else report['global_risk_audit'])['equity_eur']
+              expected=page.evaluate("v=>v.toLocaleString('en-IE',{style:'currency',currency:'EUR'})",total)
+              assert expected==page.locator('#capital').text_content()
               page.wait_for_function("document.querySelector('#trade-status').textContent.includes('filled orders')")
               assert page.locator('#trades tr').count()==report['orders']['filled']
               for file in ('prospective','random','geometry'):
