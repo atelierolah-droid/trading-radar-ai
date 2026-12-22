@@ -95,6 +95,43 @@ def replay(rows,mode):
     return dict(curve=curve,orders=len(a["trades"]),drawdown=a["max_dd"])
 
 
+def timing_control(rows):
+    """Retrospective circular shifts only. Never feed these signals into paper."""
+    decisions=[signal("Geometry",rows[i-20:i+1]) for i in range(20,len(rows)-1)]
+    def simulate(offset):
+        a=account()
+        for row,decision in zip(rows[21:],decisions[offset:]+decisions[:offset]):
+            a["pending"]=decision
+            tick(a,row)
+        return round(a["equity"],2),len(a["trades"])
+    actual,orders=simulate(0)
+    controls=sorted(simulate(i) for i in range(1,len(decisions)))
+    n=len(controls)
+    return dict(observed=actual,orders=orders,n=n,below=sum(v<actual for v,_ in controls),
+                ties=sum(v==actual for v,_ in controls),median=controls[n//2][0],
+                median_orders=sorted(k for _,k in controls)[n//2],
+                p05=controls[n//20][0],p95=controls[19*n//20][0])
+
+
+def audit_paper(a,price):
+    cash,qty,previous=10000.,0.,-1
+    for t,side,p,q in a["trades"]:
+        if not previous<=t<=a["last"] or not (math.isfinite(p) and math.isfinite(q) and p>0 and q>0):
+            raise ValueError("invalid paper execution")
+        if side=="BUY" and not qty and q*p<=.09*min(cash,10000.)+1e-7:
+            cash-=q*p*(1+COST)
+            qty=q
+        elif side in ("SELL","STOP","TARGET","RISK") and qty==q:
+            cash+=q*p*(1-COST)
+            qty=0.
+        else:
+            raise ValueError("unmatched paper execution")
+        previous=t
+    for value,expected in ((a["cash"],cash),(a["qty"],qty),(a["equity"],cash+qty*price*(1-COST))):
+        if not math.isclose(value,expected,rel_tol=0,abs_tol=1e-8):
+            raise ValueError("paper reconciliation mismatch")
+
+
 def advance(a,rows,now):
     last=rows[-1][0]
     if a is None:
@@ -130,12 +167,18 @@ if __name__=="__main__":
     now=int(time.time())
     rows=candles(json.loads(Path("/tmp/bars.json").read_text()),now)
     path=Path("geometry.json")
-    old=json.loads(path.read_text())["paper"]
+    snapshot=json.loads(path.read_text())
+    old=snapshot["paper"]
     if not old:
         raise ValueError("missing ledger")
+    if snapshot["authorized"] is not False or snapshot["pair"]!="BTC/EUR" or snapshot["prices"][-1][0]!=old["last"]+STEP:
+        raise ValueError("invalid snapshot")
+    audit_paper(old,snapshot["prices"][-1][1])
     paper=advance(old,rows,now)
-    result=dict(authorized=False,pair="BTC/EUR",paper=paper,
+    audit_paper(paper,rows[-1][4])
+    result=dict(authorized=False,pair="BTC/EUR",paper=paper,timing=timing_control(rows),
                 history={mode:replay(rows,mode) for mode in MODES},
                 prices=[[r[0]+STEP,r[4]] for r in rows[20:]])
+    assert result["timing"]["observed"]==result["history"]["Geometry"]["curve"][-1]
     path.write_text(json.dumps(result,allow_nan=False,ensure_ascii=False)+"\n")
     print("Kraken completed",len(rows),paper["equity"],paper["pending"])

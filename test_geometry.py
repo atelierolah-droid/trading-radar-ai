@@ -59,3 +59,28 @@ class GeometryTests(unittest.TestCase):
         self.assertEqual(a["issued"],61*STEP+2)
         advance(a,self.rows[:63],63*STEP+2)
         self.assertEqual(a["trades"][0][0],62*STEP)
+
+    def test_timing_ties_and_identity(self):
+        from geometry import timing_control,replay
+        z=timing_control(self.rows)
+        self.assertEqual((z["n"],z["ties"],z["below"]),(43,43,0))
+        self.rows[32]=(32*STEP,100,104,99,103)
+        z=timing_control(self.rows)
+        self.assertGreater(z["orders"],0)
+        self.assertEqual(z["observed"],replay(self.rows,"Geometry")["curve"][-1])
+
+    def test_reconcile_paper_and_reject_corruption(self):
+        from geometry import audit_paper
+        a=account()
+        a.update(last=0,pending="BUY")
+        tick(a,self.rows[0])
+        audit_paper(a,100)
+        a.update(last=STEP,pending="SELL")
+        tick(a,self.rows[1])
+        audit_paper(a,100)
+        a["cash"]+=1
+        with self.assertRaises(ValueError):
+            audit_paper(a,100)
+        a["trades"].pop(0)
+        with self.assertRaises(ValueError):
+            audit_paper(a,100)

@@ -7,7 +7,7 @@
 <article><h2>Test istoric · 10.000 € pe strategie</h2><p id="period"></p>
 <svg viewBox="0 0 640 205" role="img" aria-label="Capital virtual net în euro" id="plot"></svg>
 <table><thead><tr><th>Strategie</th><th>Sold net</th><th>Ordine</th><th>Declin max.</th></tr></thead><tbody id="results"></tbody></table>
-<p>Graficul arată evoluția capitalului după costuri. Testul istoric este separat de portofoliul de mai sus. O singură simulare aleatorie nu dovedește un avantaj statistic.</p></article>
+<p id="timing"></p><p>Graficul arată evoluția capitalului după costuri. Testul istoric este separat de portofoliul de mai sus. O singură simulare aleatorie nu dovedește un avantaj statistic.</p></article>
 <article><h2>Ce măsurăm</h2><p>Geometry cumpără la un nou maxim pe 20 de intervale dacă panta logaritmică pe ultimele 5 intervale depășește în modul panta precedentă. Varianta ψ multiplică pragul cu 1,324718. Momentum folosește o variație de ±0,5% pe 8 intervale.</p>
 <p>Cost estimat 0,5% pe sens. Expunere maximă la intrare 9%, stop mobil 2%, țintă 4%. Blocare zilnică la −2% și oprire la −10% față de maxim. Salturile de preț pot depăși stopul.</p></article></main>
 <script>
@@ -16,6 +16,8 @@ fetch('geometry.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
  if(d.authorized!==false)throw Error()
  const a=d.paper, end=a.last+900, entries=Object.entries(d.history), values=entries.flatMap(x=>x[1].curve)
  const lo=Math.min(...values),hi=Math.max(...values),colors=['#48daba','#ffc266','#bd90ff','#79bafa']
+ const z=d.timing
+ el('timing').textContent='Am mutat circular aceleași semnale cu 1 până la '+z.n+' intervale. Geometry a depășit '+z.below+' variante și a egalat '+z.ties+'. Sold median '+euro(z.median)+' la '+z.median_orders+' operațiuni (mediană). Intervalul central de 90% al soldurilor a fost '+euro(z.p05)+' – '+euro(z.p95)+'. Aceste variante folosesc aceeași perioadă și nu sunt teste independente.'
  el('total').textContent=euro(a.equity)
  el('stamp').textContent=(Date.now()/1000-end>1800?'Date vechi · ':'')+'Închidere '+date(end)+' · ora României'
  el('position').textContent='Inițial 10.000 € · '+a.qty.toFixed(6)+' BTC · '+(a.halt?'Oprit':a.blocked?'Pauză zilnică':'Semnal '+a.pending)
