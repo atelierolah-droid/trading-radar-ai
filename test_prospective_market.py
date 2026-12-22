@@ -272,3 +272,35 @@ class RecoveryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"mark precedes entry"):
             mark(s,"Core",t,{"GLD":1},{})
         self.assertEqual(s,before)
+
+
+class ReleaseSafetyTests(unittest.TestCase):
+    def setUp(self):
+        t="2026-12-21T21:00:00+00:00"
+        self.r=dict(authorized=False,decision="NO TRADE",
+            accounting_audit={b:dict(difference=0) for b in ("Core","Tactical")},
+            strategy_audit=dict(chronology="pass",audited_fills=1),
+            books=dict(Core=dict(positions=1,last_mark=t,halted=False),Tactical=dict(halted=False)),
+            reliability=dict(status="healthy"),reference=dict(time=t),
+            performance=dict(comparison_status="same_timestamp"),
+            live_validation=dict(quality=dict(GLD=dict(status="fresh",latest_valid=True,invalid=0,invalid_fx=0,invalid_ohlc=0))),
+            synchronized_risk=dict(status="ok",time=t,equity_eur=10000,peak=10000,
+                                   exposure_eur=3000,drawdown_pct=0,halted=False))
+
+    def test_release_risk_boundaries(self):
+        from prospective_release import readiness
+        self.assertEqual(readiness(self.r)["blockers"],[])
+        self.assertFalse(readiness(self.r)["authorized"])
+        mark=self.r["synchronized_risk"]
+        for change in (dict(halted=True),dict(exposure_eur=3000.01),dict(equity_eur=float("nan")),
+                       dict(equity_eur=9000,drawdown_pct=10,exposure_eur=1000)):
+            with self.subTest(change=change):
+                self.assertIn("risk_marks",readiness(dict(self.r,synchronized_risk={**mark,**change}))["blockers"])
+        self.r["books"]["Tactical"]["halted"]=True
+        self.assertIn("risk_marks",readiness(self.r)["blockers"])
+
+    def test_release_refuses_fx_gaps_and_misaligned_reference(self):
+        from prospective_release import readiness
+        self.r["live_validation"]["quality"]["GLD"].update(invalid_fx=1,invalid=1)
+        self.r["reference"]["time"]="2026-12-21T20:30:00+00:00"
+        self.assertEqual(readiness(self.r)["blockers"],["market_health","benchmark"])
