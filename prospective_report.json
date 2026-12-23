@@ -43,9 +43,9 @@
     "expired": 0
   },
   "observations": 98,
-  "journal_hash": "a82ea8ccf918b59a1f3f3222239b6d249cf1dfad4961157b25a97e9334fabee1",
+  "journal_hash": "d46e2d44a0385692ed897dfffcbc4f11e471f1af5629303ba7b6104196673893",
   "limitations": "Experimental paper simulation; no real orders. Equity reflects last completed mark.",
-  "observation_time": "2026-12-23T00:12:25.390985+00:00",
+  "observation_time": "2026-12-23T00:13:55.099616+00:00",
   "accounting_audit": {
     "Core": {
       "expected_cash": 6397.439744614206,
@@ -809,7 +809,7 @@
         "asset": "GLD",
         "as_of": "2026-12-22T20:45:00+00:00",
         "price_usd": 329.7099914550781,
-        "age_minutes": 192.06704636666666,
+        "age_minutes": 193.45861625,
         "signals": [],
         "status": "stale_or_closed"
       },
@@ -817,7 +817,7 @@
         "asset": "SLV",
         "as_of": "2026-12-22T20:45:00+00:00",
         "price_usd": 37.400001525878906,
-        "age_minutes": 192.06793316666665,
+        "age_minutes": 193.45939301666667,
         "signals": [],
         "status": "stale_or_closed"
       },
@@ -825,7 +825,7 @@
         "asset": "SPY",
         "as_of": "2026-12-22T20:45:00+00:00",
         "price_usd": 728.6799926757812,
-        "age_minutes": 192.06886398333333,
+        "age_minutes": 193.46019848333333,
         "signals": [],
         "status": "stale_or_closed"
       },
@@ -833,7 +833,7 @@
         "asset": "QQQ",
         "as_of": "2026-12-22T20:45:00+00:00",
         "price_usd": 669.1749877929688,
-        "age_minutes": 192.0697176,
+        "age_minutes": 193.46099773333333,
         "signals": [],
         "status": "stale_or_closed"
       },
@@ -841,7 +841,7 @@
         "asset": "NVDA",
         "as_of": "2026-12-22T20:45:00+00:00",
         "price_usd": 134.91000366210938,
-        "age_minutes": 192.07057185,
+        "age_minutes": 193.46185075,
         "signals": [],
         "status": "stale_or_closed"
       },
@@ -849,7 +849,7 @@
         "asset": "TSLA",
         "as_of": "2026-12-22T20:45:00+00:00",
         "price_usd": 392.3500061035156,
-        "age_minutes": 192.07155756666668,
+        "age_minutes": 193.4625832,
         "signals": [],
         "status": "stale_or_closed"
       },
@@ -857,7 +857,7 @@
         "asset": "MSFT",
         "as_of": "2026-12-22T20:45:00+00:00",
         "price_usd": 458.8999938964844,
-        "age_minutes": 192.07240656666667,
+        "age_minutes": 193.46334495000002,
         "signals": [],
         "status": "stale_or_closed"
       },
@@ -865,7 +865,7 @@
         "asset": "AAPL",
         "as_of": "2026-12-22T20:45:00+00:00",
         "price_usd": 341.6000061035156,
-        "age_minutes": 192.07327924999998,
+        "age_minutes": 193.46411260000002,
         "signals": [],
         "status": "stale_or_closed"
       },
@@ -873,7 +873,7 @@
         "asset": "USO",
         "as_of": "2026-12-22T20:45:00+00:00",
         "price_usd": 142.57000732421875,
-        "age_minutes": 192.07413618333334,
+        "age_minutes": 193.4648552,
         "signals": [],
         "status": "stale_or_closed"
       },
@@ -881,7 +881,7 @@
         "asset": "BTC-USD",
         "as_of": "2026-12-22T19:15:00+00:00",
         "price_usd": 45180.98046875,
-        "age_minutes": 282.0754889333333,
+        "age_minutes": 283.4662091,
         "signals": [],
         "status": "stale_or_closed"
       }
@@ -2224,6 +2224,14 @@
         "previous": "2e07e9da65fd6c47d66613d6e881dcf802330caee28721b8aa9f7374f8b06e9d",
         "state_hash": "1b1b914641df2f74ad90c3a2bc79ee6a4e5bbc4551684a8977f6ebb0401eaadb",
         "hash": "a2680d361a1dfa477c77308d9cf4c0e08e85b881c41f3b41be6582c5669ea7d0"
+      },
+      {
+        "event": "global_gate",
+        "time": "2026-12-23T00:13:55.099616+00:00",
+        "blocked": true,
+        "previous": "a2680d361a1dfa477c77308d9cf4c0e08e85b881c41f3b41be6582c5669ea7d0",
+        "state_hash": "1b1b914641df2f74ad90c3a2bc79ee6a4e5bbc4551684a8977f6ebb0401eaadb",
+        "hash": "4bbbacae019a9d431c25f1380b13020f224bf4887cbfbb576c92d06de8e634b0"
       }
     ],
     "global_mark": {
