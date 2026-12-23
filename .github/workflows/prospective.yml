@@ -21,15 +21,53 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
+          cache: pip
       - run: pip install -r requirements.txt exchange-calendars==4.11.3
-      - run: python -m unittest -v test_prospective test_shadow test_prospective_cycle test_prospective_audit test_prospective_market
+      - name: Ledger, shadow and persistence tests
+        run: python -m unittest -v test_prospective test_shadow test_prospective_cycle
+      - name: Accounting and delayed fill chronology
+        run: python -m unittest -v test_prospective_audit
+      - name: Market, stop, trailing, provider recovery, FX and benchmark
+        run: python -m unittest -v test_prospective_market
       - run: python -m py_compile prospective_run.py prospective_market.py prospective_dashboard.py
       - name: Dashboard JavaScript syntax
         run: |
           python -c "from pathlib import Path; s=Path('prospective.html').read_text(); Path('/tmp/prospective-dashboard.js').write_text(s.split('<script>',1)[1].split('</script>',1)[0])"
           node --check /tmp/prospective-dashboard.js
       - run: python prospective_run.py
-      - name: Browser dashboard smoke test
+      - name: Verify append-only journal and separate signal cycles from provider checks
+        run: |
+          python - <<'PY'
+          import json, os, subprocess
+          from pathlib import Path
+          from prospective import verify
+          from prospective_dashboard import report
+          def read(path, previous):
+              data = subprocess.check_output(['git','show','HEAD:'+path]) if previous else Path(path).read_bytes()
+              return json.loads(data)
+          def checked(previous):
+              state = read('prospective_state.json', previous)
+              verify(state)
+              published = read('prospective_report.json', previous)
+              expected = report(state)
+              for key in ('journal_hash','observations','orders'):
+                  if published[key] != expected[key]:
+                      raise ValueError('State/report mismatch: '+key)
+              return state['journal'], published
+          before, old = checked(True)
+          after, new = checked(False)
+          if len(after) <= len(before) or after[:len(before)] != before:
+              raise ValueError('Missing append or changed journal prefix')
+          added = after[len(before):]
+          diagnostics = sum(e['event']=='provider_diagnostic' for e in added)
+          cycles = sum(e['event']=='signal_cycle' for e in added)
+          if diagnostics != 1 or new['observations'] != old['observations'] + cycles:
+              raise ValueError('Inconsistent observation counters')
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
+              print(f"Journal {len(before)} → {len(after)} | signal cycles {new['observations']} (+{cycles}) | provider checks +{diagnostics} | fills {new['orders']['filled']}",file=f)
+              print("Release blockers",new['release_readiness']['blockers'],file=f)
+          PY
+      - name: Chromium dashboard smoke test
         run: |
           pip install playwright==1.51.0
           # Hosted runner already includes Chromium system libraries.
