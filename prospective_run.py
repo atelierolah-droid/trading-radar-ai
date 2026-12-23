@@ -51,8 +51,23 @@ def reconcile_close(s, frames, last_close, issued):
     record(s,dict(event="reference_reconciliation",time=issued,session_close=last_close.isoformat()))
     return True
 
+def resume_existing(state_path="prospective_state.json", report_path="prospective_report.json"):
+    """Scheduled observations must never bootstrap a missing or inconsistent ledger."""
+    if not Path(state_path).is_file():
+        raise FileNotFoundError(state_path)
+    s=load_state(state_path)
+    if not s["journal"]:
+        raise ValueError("Empty prospective ledger")
+    previous=json.loads(Path(report_path).read_text())
+    expected=report(s)
+    for key in ("journal_hash","observations","orders"):
+        if previous.get(key)!=expected[key]:
+            raise ValueError("Prospective state/report mismatch: "+key)
+    return s, previous
+
 def main():
-    s=load_state()
+    s,old=resume_existing()
+    prefix=tuple(e["hash"] for e in s["journal"])
     frames={}
     errors={}
     try: fx=retry(lambda: tactical.bars("EURUSD=X"))
@@ -120,19 +135,19 @@ def main():
     # Keep the control outside the AI state and its journal.
     try:
         from prospective_random import advance
-        old=json.loads(Path("prospective_report.json").read_text())
         previous=old.get("random_control")
         if "random_control" in old and not previous:
             raise ValueError("missing random ledger")
         output["random_control"]=advance(previous,frames,quality,issued,synced,tactical.ASSETS,errors)
     except Exception as exc:
-        if "old" not in locals():
-            raise
         if "random_control" in old:
             output["random_control"]=old["random_control"]
         output["random_error"]=type(exc).__name__
         print("Random control failed:",repr(exc))
     output['release_readiness']=readiness(output)
+    if len(s["journal"])<=len(prefix) or tuple(e["hash"] for e in s["journal"][:len(prefix)])!=prefix:
+        raise ValueError("Prospective ledger must be append-only")
+    serialized=json.dumps(output,allow_nan=False,indent=2)
     save_state(s)
-    Path("prospective_report.json").write_text(json.dumps(output,allow_nan=False,indent=2))
+    Path("prospective_report.json").write_text(serialized)
 if __name__=="__main__": main()
