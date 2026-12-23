@@ -109,6 +109,10 @@ jobs:
                   for other in {'index','prospective','random','geometry'}-{file}:
                       assert page.locator('nav a[href="'+other+'.html"]').count()==1
               assert 'href="prospective.html"' in open('index.html').read()
+              page.goto('http://127.0.0.1:8765/index.html',wait_until='domcontentloaded')
+              page.wait_for_function("document.querySelector('#paper-status').textContent.includes('signal cycles')")
+              assert page.locator('#paper-summary strong').count()==9
+              assert page.locator('#paper-summary strong').nth(1).text_content()==expected
               assert not errors,errors
               browser.close()
           PY

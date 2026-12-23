@@ -4,7 +4,7 @@ const money=n=>new Intl.NumberFormat("ro-RO",{style:"currency",currency:"EUR"}).
 let chart;
 async function refresh(){
   try{
-    const response=await fetch("prospective_report.json",{cache:"no-store"});
+    const response=await fetch(location.hostname==='atelierolah-droid.github.io'?'https://raw.githubusercontent.com/atelierolah-droid/trading-radar-ai/shadow-v091/prospective_report.json':'prospective_report.json',{cache:"no-store"});
     if(!response.ok)throw Error();
     const data=await response.json(), s=data.random_control;
     if(data.random_error)throw Error();

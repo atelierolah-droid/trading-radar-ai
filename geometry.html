@@ -12,7 +12,7 @@
 <p>Cost estimat 0,5% pe sens. Expunere maximă la intrare 9%, stop mobil 2%, țintă 4%. Blocare zilnică la −2% și oprire la −10% față de maxim. Salturile de preț pot depăși stopul.</p></article></main>
 <script>
 const el=id=>document.getElementById(id), euro=n=>n.toLocaleString('ro-RO',{style:'currency',currency:'EUR'}), date=t=>new Date(t*1000).toLocaleString('ro-RO',{timeZone:'Europe/Bucharest'})
-fetch('geometry.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
+fetch(location.hostname==='atelierolah-droid.github.io'?'https://raw.githubusercontent.com/atelierolah-droid/trading-radar-ai/shadow-v091/geometry.json':'geometry.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
  if(d.authorized!==false)throw Error()
  const a=d.paper, end=a.last+900, entries=Object.entries(d.history), values=entries.flatMap(x=>x[1].curve)
  const lo=Math.min(...values),hi=Math.max(...values),colors=['#48daba','#ffc266','#bd90ff','#79bafa']
