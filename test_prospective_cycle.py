@@ -7,6 +7,36 @@ from prospective_signals import tactical_signals
 from adaptive_multi import ASSETS
 
 class CycleTests(unittest.TestCase):
+    def test_scheduled_resume_and_diagnostic_only_cycle(self):
+        import json
+        from prospective_run import resume_existing
+        from prospective_dashboard import report
+        with tempfile.TemporaryDirectory() as d:
+            state=Path(d)/"state.json"
+            summary=Path(d)/"report.json"
+            s=initial()
+            record(s,dict(event="signal_cycle",time="2026-12-14T12:00:00+00:00"))
+            summary.write_text(json.dumps(report(s)))
+            with self.assertRaises(FileNotFoundError):
+                resume_existing(state,summary)
+            save_state(initial(),state)
+            with self.assertRaisesRegex(ValueError,"Empty prospective"):
+                resume_existing(state,summary)
+            save_state(s,state)
+            self.assertEqual(resume_existing(state,summary)[0],s)
+            record(s,dict(event="provider_diagnostic",time="2026-12-14T13:00:00+00:00"))
+            save_state(s,state)
+            with self.assertRaisesRegex(ValueError,"journal_hash"):
+                resume_existing(state,summary)
+            current=report(s)
+            self.assertEqual(current["observations"],1)
+            for key,invalid in (("observations",2),("orders",{})):
+                summary.write_text(json.dumps({**current,key:invalid}))
+                with self.assertRaisesRegex(ValueError,key):
+                    resume_existing(state,summary)
+            summary.write_text(json.dumps(current))
+            self.assertEqual(resume_existing(state,summary),(s,current))
+
     def test_reference(self):
         s=initial()
         record(s,dict(event="signal_cycle",time="2026-12-14T12:00:00+00:00"))
