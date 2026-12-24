@@ -1,0 +1,28 @@
+name: Periodic filtered paper summary
+on:
+  schedule:
+    - cron: '35 * * * *'
+  push:
+    branches: [release-v1-integration]
+    paths: ['public_projection.py', 'test_public_projection.py', '.github/workflows/public-summary-periodic.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  summary:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m unittest -v test_public_projection
+      - uses: actions/checkout@v4
+        with:
+          ref: shadow-v091
+          path: internal
+      - run: |
+          mkdir -p /tmp/filtered
+          python public_projection.py internal/prospective_report.json /tmp/filtered/public-summary.json
+          python -m json.tool /tmp/filtered/public-summary.json >/dev/null
+      # No deployment or artifact upload until redistribution rights are confirmed.
