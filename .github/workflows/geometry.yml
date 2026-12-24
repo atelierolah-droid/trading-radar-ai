@@ -1,0 +1,43 @@
+name: Kraken Geometry paper lab
+on:
+  push:
+    branches: [main]
+    paths: ['geometry*', 'test_geometry.py', '.github/workflows/geometry.yml', 'prospective*.py', 'prospective_heartbeat.txt']
+  # Activated by GitHub once the workflow reaches the default branch.
+  schedule:
+    - cron: '8,23,38,53 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: geometry-shadow
+jobs:
+  lab:
+    if: github.ref == 'refs/heads/shadow-v091' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: shadow-v091
+          fetch-depth: 0
+      - run: python -m unittest -v test_geometry
+      - run: |
+          curl -fsS --retry 2 'https://api.kraken.com/0/public/OHLC?pair=XBTEUR&interval=15' -o /tmp/bars.json
+          python geometry.py
+      - name: Check dashboard rendering
+        run: |
+          python -m http.server 8765 &
+          sleep 1
+          google-chrome --headless --no-sandbox --disable-gpu --virtual-time-budget=3000 --dump-dom http://localhost:8765/geometry.html > /tmp/view.html
+          grep -q 'Sold median' /tmp/view.html
+          grep -q '<polyline' /tmp/view.html
+          grep -q 'Geometry ψ</td>' /tmp/view.html
+      - name: Persist isolated simulation only
+        run: |
+          git config user.name github-actions[bot]
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add geometry.json
+          git diff --cached --quiet && exit 0
+          git commit -m 'Record Kraken geometry paper observation'
+          git pull --rebase origin shadow-v091
+          git push origin HEAD:shadow-v091
