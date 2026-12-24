@@ -1,0 +1,22 @@
+name: Public projection validation
+on:
+  push:
+    branches: [release-v1-integration]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  projection:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m unittest -v test_public_projection
+      - uses: actions/checkout@v4
+        with:
+          ref: shadow-v091
+          path: internal
+      - run: python public_projection.py internal/prospective_report.json /tmp/public-summary.json
+      - run: python -m json.tool /tmp/public-summary.json >/dev/null
