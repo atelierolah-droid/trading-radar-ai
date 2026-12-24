@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ro"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trading Radar AI | Rezultate virtuale</title><link rel="stylesheet" href="style.css">
+<main><h1>Trading Radar AI</h1><p>Simulare virtuală. Fără ordine reale sau recomandări de investiții.</p>
+<p id="status" role="status">Se verifică raportul filtrat…</p>
+<section class="grid" id="metrics"></section></main>
+<script>
+"use strict";
+const statusNode=document.getElementById("status"), metrics=document.getElementById("metrics");
+const money=new Intl.NumberFormat("ro-RO",{style:"currency",currency:"EUR"});
+async function refresh(){
+  try{
+    const response=await fetch("public-summary.json",{cache:"no-store"});
+    if(!response.ok)throw Error("Unavailable");
+    const d=await response.json();
+    if(d.schema!==1||d.simulation_only!==true||d.accounting_balanced!==true||!Number.isFinite(d.total_equity_eur)||!Number.isInteger(d.fills)||d.fills<0)throw Error("Invalid report");
+    const rows=[["Capital virtual",money.format(d.total_equity_eur)],["Execuții simulate",String(d.fills)]];
+    for(const name of ["Core","Tactical"]){
+      const b=d.books[name];
+      if(!Number.isFinite(b.equity_eur)||!Number.isFinite(b.return_pct))throw Error("Invalid book");
+      rows.push([name,money.format(b.equity_eur)], [name+" randament",b.return_pct.toFixed(2)+"%"]);
+    }
+    const nodes=rows.map(([label,value])=>{const a=document.createElement("article"),s=document.createElement("strong");a.textContent=label;s.textContent=value;a.append(s);return a;});
+    metrics.replaceChildren(...nodes);
+    statusNode.textContent="Ultimul raport filtrat disponibil; nu reprezintă cotații în timp real.";
+  }catch{metrics.replaceChildren();statusNode.textContent="Raport indisponibil sau nevalidat.";}
+}
+refresh();setInterval(refresh,60000);
+</script></html>
