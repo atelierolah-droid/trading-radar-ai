@@ -1,0 +1,38 @@
+name: Filtered dashboard Chromium
+on:
+  push:
+    branches: [release-v1-integration]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install playwright==1.51.0
+      - run: python -m playwright install --with-deps chromium
+      - run: |
+          python -m http.server 8765 >/tmp/http.log 2>&1 &
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+              browser=p.chromium.launch()
+              page=browser.new_page(viewport={"width":390,"height":844})
+              errors=[]
+              page.on("pageerror",lambda e: errors.append(str(e)))
+              fixture={"schema":1,"simulation_only":True,"accounting_balanced":True,"total_equity_eur":10000,"fills":0,"books":{k:{"equity_eur":v,"return_pct":0} for k,v in [("Core",8000),("Tactical",2000)]}}
+              page.route("**/public-summary.json",lambda route: route.fulfill(json=fixture))
+              page.goto("http://127.0.0.1:8765/public-summary.html")
+              page.wait_for_selector("#metrics article")
+              assert page.locator("#metrics article").count()==6
+              fixture["accounting_balanced"]=False
+              page.reload()
+              page.wait_for_function("document.querySelector('#status').textContent.includes('nevalidat')")
+              assert page.locator("#metrics article").count()==0
+              assert not errors,errors
+              browser.close()
+          PY
